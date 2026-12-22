@@ -289,7 +289,12 @@ async function suite(browser, label, url, { mobile = false } = {}) {
     fs.writeFileSync(path.join(dir, 'proj/a.txt'), 'x < y & z\nline2');
     fs.writeFileSync(path.join(dir, 'proj/sub/b.md'), '# Hi');
     fs.writeFileSync(path.join(dir, 'notes.json'), JSON.stringify([{ id: 1, title: 'N1', value: 'body & more' }]));
+    // Playwright's directory upload times out at phone widths in recent Chromium, even on a blank
+    // page, so widen the window for this one step.
+    const size = page.viewportSize();
+    await page.setViewportSize({ width: 800, height: size.height });
     await page.setInputFiles('#importFolderInput', path.join(dir, 'proj')); await page.waitForTimeout(1000);
+    await page.setViewportSize(size);
     const info = await page.evaluate(() => ({
       a: files.find(f => f.name === 'a')?.content,
       parent: files.find(f => f.name === 'b') && files.find(x => x.id === files.find(f => f.name === 'b').parentId)?.name,

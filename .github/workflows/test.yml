@@ -8,6 +8,11 @@ on:
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [modular, mobile, standalone]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,5 +27,5 @@ jobs:
       - name: Standalone build is current
         run: python3 tools/build_standalone.py --check
       - name: Smoke tests
-        run: npm test
+        run: npm test -- ${{ matrix.suite }}
         working-directory: tests
