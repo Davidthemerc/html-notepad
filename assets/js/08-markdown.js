@@ -440,6 +440,8 @@
     if (!isMarkdownTab(tab)) return;
     tab.markdownMode = mode === 'preview' ? 'preview' : 'edit';
     const previewing = tab.markdownMode === 'preview';
+    // Re-showing a long editable textarea is the slowest case of all, so lock it again first.
+    if (previewing && hasMoreLinesThan(el.markdownSource.value, LONG_SOURCE_LINES)) el.markdownSource.readOnly = true;
     el.markdownSource.hidden = previewing;
     el.markdownPreview.hidden = !previewing;
     el.markdownEditBtn.classList.toggle('active', !previewing);
@@ -451,6 +453,66 @@
     } else if (focus) setTimeout(() => el.markdownSource.focus(), 0);
     syncLineNumberVisibility();
     persistSessionSoon();
+  }
+
+  // Chrome 161 takes time quadratic in the number of lines to first display an EDITABLE textarea
+  // (0.7 s for 10,000 lines on a desktop, minutes for 100,000); a read-only one is ~10x faster.
+  // Long notes are therefore shown read-only and unlocked when the user starts editing.
+  const LONG_SOURCE_LINES = 5000;
+  const VERY_LONG_SOURCE_LINES = 15000;             // tell the user there will be a pause
+  const EXTREME_SOURCE_LINES = 30000;               // may take minutes: ask first
+  let askingToUnlock = false;
+
+  function hasMoreLinesThan(text, limit) {
+    let count = 1;
+    for (let at = text.indexOf('\n'); at >= 0; at = text.indexOf('\n', at + 1)) if (++count > limit) return true;
+    return false;
+  }
+
+  function setSourceText(text) {
+    const area = el.markdownSource;
+    if (area.value === text) return;                 // keeps the undo history and an unlocked state
+    const long = hasMoreLinesThan(text, LONG_SOURCE_LINES);
+    if (long) area.readOnly = true;                  // lock before, unlock after: never lay out long
+    area.value = text;                               // text while editable
+    if (!long) area.readOnly = false;
+  }
+
+  // Unlocks right away (so the triggering key or button still takes effect), except for extreme
+  // notes, where the user is asked first and the triggering action is not applied.
+  function unlockSourceEditing() {
+    const area = el.markdownSource;
+    if (!area.readOnly) return;
+    if (hasMoreLinesThan(area.value, EXTREME_SOURCE_LINES)) { unlockSourceEditingFromTap(); return; }
+    area.readOnly = false;
+  }
+
+  // Tap/click: tell the user first when unlocking will take a moment, and re-focus afterwards so
+  // phones open the keyboard (they do not for a field that was read-only when tapped).
+  async function unlockSourceEditingFromTap() {
+    const area = el.markdownSource;
+    if (!area.readOnly || askingToUnlock) return;
+    const unlock = () => {
+      if (!area.readOnly || area.hidden) return;
+      const { selectionStart, selectionEnd, scrollTop } = area;
+      area.readOnly = false;
+      area.blur();
+      area.focus({ preventScroll: true });
+      area.setSelectionRange(selectionStart, selectionEnd);
+      area.scrollTop = scrollTop;
+    };
+    if (!hasMoreLinesThan(area.value, VERY_LONG_SOURCE_LINES)) return unlock();
+    if (hasMoreLinesThan(area.value, EXTREME_SOURCE_LINES)) {
+      askingToUnlock = true;
+      const text = area.value;
+      const proceed = await appConfirm('This note is extremely long. You can read, search and copy it as is, but in some browsers making it editable can freeze Notepad for a minute or more.', {
+        title: 'Edit This Long Note?', confirmText: 'Edit Anyway', cancelText: 'Keep Reading'
+      });
+      askingToUnlock = false;
+      if (!proceed || area.value !== text) return;
+    }
+    toast('Preparing this long note for editing…');
+    requestAnimationFrame(() => setTimeout(unlock, 30));
   }
 
   function syncDocumentSurface(tab = currentTab()) {
@@ -466,7 +528,7 @@
     el.verticalRuler.closest('.vertical-ruler-wrap').hidden = sourceDocument;
 
     if (sourceDocument) {
-      el.markdownSource.value = tab?.content || '';
+      setSourceText(tab?.content || '');
       el.markdownSource.spellcheck = settings.spellcheck;
       if (markdown) {
         setMarkdownMode(tab?.markdownMode || 'edit', { focus:false });

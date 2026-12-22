@@ -1,4 +1,4 @@
-  const APP_VERSION = '3.6.0';
+  const APP_VERSION = '3.6.1';
   const DB_NAME = 'HTMLNotepadDB';
   const DB_VERSION = 3;
   const FILE_STORE = 'files';

@@ -278,6 +278,25 @@ async function suite(browser, label, url, { mobile = false } = {}) {
       eq(await page.evaluate(() => getComputedStyle(document.querySelector('#editor b span')).fontSize), '24px');
     });
   }
+  await test('long notes open read-only, unlock on tap/typing, and normal notes are never locked', async () => {
+    const open = (lines, name) => page.evaluate(([n, name]) => newTab('some words here\n'.repeat(n), { name, docType: 'plain', dirty: true }), [lines, name]);
+    const locked = () => page.evaluate(() => document.getElementById('markdownSource').readOnly);
+    const content = () => page.evaluate(() => currentTab().content);
+    await open(4000, 'Normal'); eq(await locked(), false, 'normal note');
+    await open(7000, 'Long'); eq(await locked(), true, 'long note');
+    await page.click('#markdownSource'); await page.waitForTimeout(200);
+    eq(await locked(), false, 'after tap'); eq(await page.evaluate(() => document.activeElement.id), 'markdownSource');
+    await page.keyboard.type('Q'); ok((await content()).includes('Q'), 'typing works after tap');
+    await open(7000, 'Keys'); await page.evaluate(() => { const s = document.getElementById('markdownSource'); s.focus(); s.setSelectionRange(0, 0); });
+    await page.keyboard.press('ArrowDown'); eq(await locked(), true, 'arrow keys do not unlock');
+    await page.keyboard.type('Wz'); ok(/^some words here\nWz/.test(await content()), 'first typed character is kept');
+    await open(7000, 'Button'); await page.evaluate(() => document.getElementById('markdownSource').setSelectionRange(3, 3));
+    await click('equalsLineBtn'); ok((await content()).startsWith('some words here\n===============\n'), '= button works on a locked note');
+    await open(31000, 'Extreme'); await page.click('#markdownSource'); await page.waitForTimeout(250);
+    eq(await openDialogs(), ['appConfirmDialog']); await click('appConfirmCancelBtn'); eq(await locked(), true, 'declined');
+    await newDoc('Plain'); eq(await locked(), false, 'new note after a long one');
+    await page.evaluate(() => { tabs = tabs.filter(t => !['Normal', 'Long', 'Keys', 'Button', 'Extreme'].includes(t.name)); renderTabs(); persistUnsavedDrafts(); });
+  });
   await test('Markdown: footnotes and list-item continuation lines', async () => {
     const html = await render('Hi[^a] there.\n\n[^a]: The note\n\n- one\n  more\n- two');
     ok(html.includes('<sup class="fnref">1</sup>') && html.includes('<section class="footnotes">') && html.includes('The note'), 'footnote');
@@ -307,11 +326,10 @@ async function suite(browser, label, url, { mobile = false } = {}) {
   });
   if (!mobile) {
     await test('a 6 MB unsaved draft survives reload (IndexedDB overflow past localStorage)', async () => {
-      await newDoc('Plain');
+      // Loaded the way opening or importing a note does it (long notes start read-only).
       await page.evaluate(() => {
         const l = 'The quick brown fox jumps over the lazy dog. 0123456789\n';
-        const el = document.getElementById('markdownSource'); el.value = l.repeat(Math.floor(6e6 / l.length));
-        el.dispatchEvent(new Event('input', { bubbles: true }));
+        newTab(l.repeat(Math.floor(6e6 / l.length)), { name: 'Six MB', docType: 'plain', dirty: true });
       });
       // Wait until the draft has actually been persisted (it can take a moment on a busy machine).
       await page.waitForFunction(() => (overflowCache.get('htmlNotepad.unsavedDrafts') || localStorage.getItem('htmlNotepad.unsavedDrafts') || '').length > 5e6, null, { timeout: 15000 });
@@ -346,11 +364,11 @@ async function suite(browser, label, url, { mobile = false } = {}) {
     await test('large-document mode (opt-in) keeps big unsaved drafts out of browser storage', async () => {
       const big = () => page.evaluate(() => {
         const l = 'The quick brown fox jumps over the lazy dog. 0123456789\n';
-        const el2 = document.getElementById('markdownSource'); el2.value = l.repeat(Math.floor(2.4e6 / l.length));
-        el2.dispatchEvent(new Event('input', { bubbles: true }));
+        newTab(l.repeat(Math.floor(2.4e6 / l.length)), { name: 'Big', docType: 'plain', dirty: true });
+        document.getElementById('markdownSource').dispatchEvent(new Event('input', { bubbles: true }));
       });
       await page.evaluate(() => { settings.largeDocMode = true; });
-      await newDoc('Plain'); await big(); await page.waitForTimeout(900);
+      await big(); await page.waitForTimeout(900);
       const stored = () => page.evaluate(() => ({ size: (localStorage.getItem('htmlNotepad.unsavedDrafts')?.length || 0) + (overflowCache.get('htmlNotepad.unsavedDrafts')?.length || 0) }));
       const withMode = await stored();
       ok(withMode.size < 1000000, `the 2.4 MB draft is not stored while the mode is on (stored ${withMode.size} chars)`);

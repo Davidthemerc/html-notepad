@@ -382,6 +382,17 @@
       setMarkdownMode('preview');
       updateCounts();
     });
+    // Long notes open read-only for speed (see setSourceText); any sign of editing unlocks them.
+    el.markdownSource.addEventListener('click', unlockSourceEditingFromTap);
+    el.markdownSource.addEventListener('contextmenu', unlockSourceEditing);
+    el.markdownSource.addEventListener('keydown', event => {
+      const navigation = /^(Arrow|Page|Home$|End$|Escape$|F\d|Shift$|Control$|Alt$|Meta$)/.test(event.key);
+      const readingShortcut = (event.ctrlKey || event.metaKey) && /^[acfgsop]$/i.test(event.key);
+      if (!navigation && !readingShortcut) unlockSourceEditing();
+    }, true);
+    el.formatToolbar.addEventListener('click', event => {
+      if (event.target.closest('button') && !event.target.closest('#selectAllBtn, #copyBtn, #toolbarExpandBtn, .markdown-mode-toggle')) unlockSourceEditing();
+    }, true);
     el.markdownSource.addEventListener('input', () => {
       markDirtyFromEditor();
       updateLineNumbers();
