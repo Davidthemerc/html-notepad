@@ -5,6 +5,9 @@
  *   npm i -D playwright   # once, plus a Chromium (set CHROMIUM_PATH to use an existing one)
  *   node tests/smoke.js
  *
+ * Pass "modular", "mobile" or "standalone" to run one suite (they are independent, so they can
+ * be run side by side); with no argument all of them run.
+ *
  * Serves the repository root on a random local port and drives the real app.
  */
 const http = require('http');
@@ -62,6 +65,18 @@ async function suite(browser, label, url, { mobile = false } = {}) {
   await page.goto(url); await page.waitForTimeout(1200);
 
   await test('starts with one blank tab', async () => eq((await tabNames()).length, 1));
+  await test('spelling dictionary stays out of startup, then flags and suggests once there is text', async () => {
+    eq(await page.evaluate(() => spellDictionary === null && spellDictionaryPromise === null), true, 'not built for an empty note');
+    await page.click('#editor'); await page.keyboard.type('The definately correct Zyrian notepadd word');
+    await page.waitForFunction(() => spellErrors.length > 0, null, { timeout: 15000 });
+    eq(await page.evaluate(() => spellErrors.map(e => e.word)), ['definately', 'notepadd']);
+    ok(await page.evaluate(() => spellSuggestions('definately').includes('definitely')), 'suggests definitely');
+    await page.evaluate(() => { activeSpellTarget = spellErrors[1]; addSpellTargetToDictionary(); });
+    await page.waitForFunction(() => spellErrors.length === 1, null, { timeout: 5000 });
+    ok(await page.evaluate(() => spellSuggestions('notepaddd').includes('notepadd')), 'custom word is suggested');
+    await page.evaluate(() => { settings.customDictionary = []; saveSettings(); rebuildSpellDictionary(); });
+    await page.keyboard.press('Control+A'); await page.keyboard.press('Delete');
+  });
 
   if (!mobile) {
     await test('type, save, reload keeps document', async () => {
@@ -355,9 +370,10 @@ async function suite(browser, label, url, { mobile = false } = {}) {
       execFileSync('python3', [path.join(ROOT, 'tools/build_standalone.py'), '--check'], { cwd: ROOT, stdio: 'pipe' });
     });
     const standalone = fs.readdirSync(ROOT).find(f => /^HTML%20Notepad%20v.*\.html$/.test(f));
-    await suite(browser, 'modular (desktop)', `${base}/index.html`);
-    await suite(browser, 'modular (mobile)', `${base}/index.html`, { mobile: true });
-    if (standalone) await suite(browser, 'standalone (desktop)', `${base}/${encodeURIComponent(standalone)}`);
+    const only = process.argv[2];
+    if (!only || only === 'modular') await suite(browser, 'modular (desktop)', `${base}/index.html`);
+    if (!only || only === 'mobile') await suite(browser, 'modular (mobile)', `${base}/index.html`, { mobile: true });
+    if (standalone && (!only || only === 'standalone')) await suite(browser, 'standalone (desktop)', `${base}/${encodeURIComponent(standalone)}`);
   } finally {
     await browser.close(); server.close();
   }

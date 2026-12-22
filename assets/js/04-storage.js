@@ -65,7 +65,7 @@
       req.onerror = () => reject(req.error);
     });
   }
-  function storeGetAll(storeName){return new Promise((resolve,reject)=>{const r=db.transaction(storeName,'readonly').objectStore(storeName).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+  function storeGetAll(storeName,range=null){return new Promise((resolve,reject)=>{const r=db.transaction(storeName,'readonly').objectStore(storeName).getAll(range);r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
   function storeGet(storeName,id){return new Promise((resolve,reject)=>{const r=db.transaction(storeName,'readonly').objectStore(storeName).get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}
   function storePut(storeName,value){return new Promise((resolve,reject)=>{const r=db.transaction(storeName,'readwrite').objectStore(storeName).put(value);r.onsuccess=()=>resolve(value);r.onerror=()=>reject(r.error);});}
   function storeClear(storeName){return new Promise((resolve,reject)=>{const r=db.transaction(storeName,'readwrite').objectStore(storeName).clear();r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}

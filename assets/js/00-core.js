@@ -1,4 +1,4 @@
-  const APP_VERSION = '3.5.2';
+  const APP_VERSION = '3.6.0';
   const DB_NAME = 'HTMLNotepadDB';
   const DB_VERSION = 3;
   const FILE_STORE = 'files';
@@ -292,7 +292,7 @@
 
   async function loadStorageOverflow() {
     try {
-      for (const record of await storeGetAll(SAFETY_STORE)) {
+      for (const record of await storeGetAll(SAFETY_STORE, IDBKeyRange.bound(OVERFLOW_PREFIX, OVERFLOW_PREFIX + '\uffff'))) {
         if (typeof record?.id === 'string' && record.id.startsWith(OVERFLOW_PREFIX) && typeof record.json === 'string') {
           overflowCache.set(record.id.slice(OVERFLOW_PREFIX.length), record.json);
         }

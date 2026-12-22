@@ -7,7 +7,6 @@
     // scripts have executed. This preserves the old single-script hoisting behavior.
     settings = loadSettings();
     setupManifest();
-    setupPwaRuntime();
     buildColorPalette();
     buildSpecialChars();
     applySettings();
@@ -18,8 +17,6 @@
     try {
       db = await openDb();
       await loadStorageOverflow();
-      await purgeExpiredTrash();
-      await refreshRestoreSafetyUi();
       await refreshFiles();
       const restored = await restoreSession() || restoreDrafts();
       if (!restored) { newTab('', { name: uniqueUntitledName(), dirty: false }); status(''); }
@@ -29,6 +26,17 @@
       toast('Storage initialization failed.');
       newTab('', { name: 'Untitled', dirty: false });
     }
+    setTimeout(finishStartup, 0);
+  }
+
+  // Housekeeping that must not delay showing the user's notes.
+  async function finishStartup() {
+    setupPwaRuntime();
+    if (!db) return;
+    try {
+      await refreshRestoreSafetyUi();
+      await purgeExpiredTrash();
+    } catch (error) { console.warn('Startup housekeeping failed:', error); }
   }
 
 

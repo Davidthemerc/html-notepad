@@ -16,41 +16,79 @@
     return String(word || '').normalize('NFC').replace(/’/g, "'").toLowerCase();
   }
 
-  function ensureSpellDictionary() {
-    if (spellDictionary) return spellDictionary;
-    const words = [];
-    let previous = '';
-    for (const row of SPELL_DICTIONARY_FRONT.split('\n')) {
-      if (!row) continue;
-      const prefixLength = Math.max(0, row.charCodeAt(0) - 33);
-      const word = previous.slice(0, prefixLength) + row.slice(1);
-      previous = word;
-      words.push(normalizeSpellWord(word));
-    }
-    for (const word of SPELL_APP_WORDS) words.push(normalizeSpellWord(word));
-    for (const word of settings.customDictionary || []) words.push(normalizeSpellWord(word));
-    spellDictionary = new Set(words);
-    spellBuckets = new Map();
-    for (const word of spellDictionary) {
-      if (!word || !/^[\p{L}]/u.test(word)) continue;
-      const key = `${word[0]}:${word.length}`;
-      if (!spellBuckets.has(key)) spellBuckets.set(key, []);
-      spellBuckets.get(key).push(word);
-    }
-    return spellDictionary;
+  // The word list is large (~800 KB, 166,000 words), so it never takes part in startup: it is
+  // fetched and unpacked in the background the first time there is rich text to check, in short
+  // slices that keep typing and scrolling responsive. The standalone build has it inline already.
+  const SPELL_DICTIONARY_URL = './assets/js/01-spell-dictionary.js';
+  const SPELL_SLICE_MS = 8;
+  let spellDictionaryPromise = null;
+  let spellCustomWords = null;
+
+  function loadSpellDictionaryData() {
+    if (typeof SPELL_DICTIONARY_FRONT === 'string') return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = SPELL_DICTIONARY_URL;
+      script.onload = resolve;
+      script.onerror = () => { script.remove(); reject(new Error('Spelling dictionary could not be loaded.')); };
+      document.head.appendChild(script);
+    });
   }
 
+  async function buildSpellDictionary() {
+    await loadSpellDictionaryData();
+    const data = SPELL_DICTIONARY_FRONT, words = new Set(), buckets = new Map();
+    const add = word => {
+      if (!word || words.has(word)) return;
+      words.add(word);
+      if (!/^\p{L}/u.test(word)) return;
+      const key = `${word[0]}:${word.length}`, bucket = buckets.get(key);
+      if (bucket) bucket.push(word); else buckets.set(key, [word]);
+    };
+    let previous = '', position = 0, sliceStart = performance.now(), count = 0;
+    while (position < data.length) {
+      let end = data.indexOf('\n', position);
+      if (end < 0) end = data.length;
+      if (end > position) {
+        previous = previous.slice(0, Math.max(0, data.charCodeAt(position) - 33)) + data.slice(position + 1, end);
+        add(normalizeSpellWord(previous));
+      }
+      position = end + 1;
+      if (++count % 128 === 0 && performance.now() - sliceStart > SPELL_SLICE_MS) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        sliceStart = performance.now();
+      }
+    }
+    for (const word of SPELL_APP_WORDS) add(normalizeSpellWord(word));
+    spellBuckets = buckets;
+    spellDictionary = words;
+  }
+
+  function prepareSpellDictionary() {
+    if (!spellDictionaryPromise) {
+      spellDictionaryPromise = buildSpellDictionary().catch(error => {
+        spellDictionaryPromise = null; // e.g. offline before it was cached: retry on a later check
+        throw error;
+      });
+    }
+    return spellDictionaryPromise;
+  }
+
+  function customSpellWords() {
+    if (!spellCustomWords) spellCustomWords = new Set((settings.customDictionary || []).map(normalizeSpellWord));
+    return spellCustomWords;
+  }
+
+  // The built-in list never changes, so only the user's own words need refreshing.
   function rebuildSpellDictionary() {
-    spellDictionary = null;
-    spellBuckets = null;
-    ensureSpellDictionary();
+    spellCustomWords = null;
   }
 
   function isSpellcheckableWord(word) {
     const normalized = normalizeSpellWord(word);
     if (!normalized || normalized.length > 64) return false;
     if (/^[A-Z]{2,8}$/.test(word)) return false; // likely acronym
-    return !ensureSpellDictionary().has(normalized);
+    return !spellDictionary.has(normalized) && !customSpellWords().has(normalized);
   }
 
   function currentSpellIgnoreSet() {
@@ -81,7 +119,11 @@
       clearSpellHighlights();
       return;
     }
-    ensureSpellDictionary();
+    if (!spellDictionary) {
+      if (!el.editor.textContent.trim()) { clearSpellHighlights(); return; }
+      prepareSpellDictionary().then(() => scheduleSpellcheck(0), error => console.warn(error));
+      return;
+    }
     const ignored = currentSpellIgnoreSet();
     const ranges = [];
     const errors = [];
@@ -171,7 +213,7 @@
   }
 
   function spellSuggestions(word, limit = 6) {
-    ensureSpellDictionary();
+    if (!spellDictionary) return [];
     const target = normalizeSpellWord(word);
     const scored = [];
     const seen = new Set();
@@ -182,6 +224,7 @@
       const distance = boundedDamerauLevenshtein(target, candidate, maxDistance);
       if (distance <= maxDistance) scored.push({candidate, distance});
     };
+    for (const candidate of customSpellWords()) collect(candidate, 2);
     // Most spelling errors retain their first letter. This keeps suggestion generation fast.
     for (let len=Math.max(1,target.length-2); len<=target.length+2; len++) {
       for (const candidate of spellBuckets.get(`${first}:${len}`) || []) collect(candidate, 2);

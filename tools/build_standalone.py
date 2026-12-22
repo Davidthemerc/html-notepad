@@ -33,6 +33,10 @@ def build():
     css = (ROOT / 'assets/styles.css').read_text(encoding='utf-8')
     html = re.sub(r'<link rel="stylesheet" href="\./assets/styles\.css" />', lambda m: f'<style>\n{css}\n</style>', html, count=1)
 
+    # The modular build loads the spelling dictionary on demand; the single file carries it inline.
+    spell = '<script src="./assets/js/02-spellcheck.js" defer></script>'
+    assert spell in html, 'spellcheck script tag not found'
+    html = html.replace(spell, spell.replace('02-spellcheck', '01-spell-dictionary') + '\n' + spell, 1)
     srcs = re.findall(r'<script src="\./(assets/js/[^"]+)" defer></script>\n?', html)
     js = '\n'.join((ROOT / s).read_text(encoding='utf-8') for s in srcs)
     html = re.sub(r'(?:<script src="\./assets/js/[^"]+" defer></script>\n?)+', lambda m: f'<script>\n{js}\n</script>\n', html, count=1)

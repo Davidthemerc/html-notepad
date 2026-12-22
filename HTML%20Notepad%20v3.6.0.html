@@ -1806,7 +1806,7 @@ body.plain-active .editor-shell:has(> #findBar:not([hidden])) {
     <span id="charCount">0 chars</span>
     <span id="cursorPosition">Ln 1, Col 1</span>
     <span class="zoom-control"><button id="zoomOutBtn" title="Zoom out">−</button><span id="zoomLabel">100%</span><button id="zoomInBtn" title="Zoom in">+</button></span>
-    <span>v3.5.2</span>
+    <span>v3.6.0</span>
   </div>
 </div>
 
@@ -2126,7 +2126,7 @@ body.plain-active .editor-shell:has(> #findBar:not([hidden])) {
   <div class="manual-head">
     <div>
       <div id="manualDialogTitle" class="manual-title">HTML Notepad User Manual</div>
-      <div class="manual-version">Integrated Help · v3.5.2</div>
+      <div class="manual-version">Integrated Help · v3.6.0</div>
     </div>
     <button id="manualCloseTopBtn" type="button" class="manual-close" title="Close Manual (Esc)" aria-label="Close Manual">×</button>
   </div>
@@ -2148,7 +2148,7 @@ body.plain-active .editor-shell:has(> #findBar:not([hidden])) {
 </dialog>
 
 <div id="manualSectionStore" hidden>
-<section data-manual-id="overview" data-manual-title="Overview"><h2>Version 3.5.2</h2>
+<section data-manual-id="overview" data-manual-title="Overview"><h2>Version 3.6.0</h2>
 <p>HTML Notepad is a self-contained, offline notepad that runs in a web
 browser. It provides tabs, rich-text formatting, folders, embedded
 images, search tools, printing, backups, and session recovery without
@@ -2161,7 +2161,7 @@ operating system unless you explicitly export a document or create a
 JSON backup.</p>
 <hr /></section>
 <section data-manual-id="starting-html-notepad" data-manual-title="1. Starting HTML Notepad"><h2>1. Starting HTML Notepad</h2>
-<p>For the standalone edition, open <code>HTML Notepad v3.5.2.html</code> in a modern browser. The standalone app runs entirely from the local HTML file and does not need an internet connection. The modular edition can instead be hosted over HTTPS and installed as a Progressive Web App (PWA).</p>
+<p>For the standalone edition, open <code>HTML Notepad v3.6.0.html</code> in a modern browser. The standalone app runs entirely from the local HTML file and does not need an internet connection. The modular edition can instead be hosted over HTTPS and installed as a Progressive Web App (PWA).</p>
 <p>A new, empty <strong>Untitled</strong> document is available when
 there is no previous workspace to restore. HTML Notepad also remembers
 the prior session, including open tabs, the active tab, tab order,
@@ -3172,12 +3172,12 @@ Press <strong>/</strong> or <strong>Ctrl+F</strong> to focus manual
 search, <strong>Alt+Up</strong> or <strong>Alt+Down</strong> to move
 between sections, and <strong>Escape</strong> to close the popup.</p>
 <hr />
-<p><em>HTML Notepad User Manual — v3.5.2</em></p></section>
+<p><em>HTML Notepad User Manual — v3.6.0</em></p></section>
 
 <section data-manual-id="pwa-and-standalone-builds" data-manual-title="28. PWA and Standalone Builds"><h2>28. PWA and Standalone Builds</h2>
-<p>Version 3.5.2 is published in two forms that share the same application code and features.</p>
+<p>Version 3.6.0 is published in two forms that share the same application code and features.</p>
 <ul>
-<li><strong>Standalone HTML:</strong> <code>HTML Notepad v3.5.2.html</code> remains a single local file. It can be opened directly from a device and requires no server. A directly opened local file is not a normal installable PWA.</li>
+<li><strong>Standalone HTML:</strong> <code>HTML Notepad v3.6.0.html</code> remains a single local file. It can be opened directly from a device and requires no server. A directly opened local file is not a normal installable PWA.</li>
 <li><strong>Modular/PWA:</strong> the GitHub build uses <code>index.html</code>, <code>assets/styles.css</code>, separate responsibility-based JavaScript files under <code>assets/js/</code>, <code>manifest.webmanifest</code>, icons, and <code>sw.js</code>. The hosted PWA runs those separate JavaScript files directly; it does not use a monolithic <code>app.js</code>. Shared runtime state is initialized during startup after all ordered scripts have loaded, so cross-file dependencies do not rely on single-file function hoisting. The service worker only intercepts same-origin HTTP/HTTPS requests; browser-extension and other non-web schemes are ignored. The Find/Replace bar reserves its own height above the ruler on desktop. Host the built folder over HTTPS (for example with GitHub Pages or Cloudflare Pages) to make it installable and to allow the service worker to cache the application shell for offline launches.</li>
 </ul>
 <p>The hosted PWA does not upload Notepad documents. Saved documents, folders, images, settings, and drafts continue to use browser-local IndexedDB and localStorage. The hosting server supplies the application files themselves.</p>
@@ -3218,7 +3218,7 @@ between sections, and <strong>Escape</strong> to close the popup.</p>
 </dialog>
 
 <script>
-  const APP_VERSION = '3.5.2';
+  const APP_VERSION = '3.6.0';
   const DB_NAME = 'HTMLNotepadDB';
   const DB_VERSION = 3;
   const FILE_STORE = 'files';
@@ -3512,7 +3512,7 @@ between sections, and <strong>Escape</strong> to close the popup.</p>
 
   async function loadStorageOverflow() {
     try {
-      for (const record of await storeGetAll(SAFETY_STORE)) {
+      for (const record of await storeGetAll(SAFETY_STORE, IDBKeyRange.bound(OVERFLOW_PREFIX, OVERFLOW_PREFIX + '\uffff'))) {
         if (typeof record?.id === 'string' && record.id.startsWith(OVERFLOW_PREFIX) && typeof record.json === 'string') {
           overflowCache.set(record.id.slice(OVERFLOW_PREFIX.length), record.json);
         }
@@ -170400,41 +170400,79 @@ $tec
     return String(word || '').normalize('NFC').replace(/’/g, "'").toLowerCase();
   }
 
-  function ensureSpellDictionary() {
-    if (spellDictionary) return spellDictionary;
-    const words = [];
-    let previous = '';
-    for (const row of SPELL_DICTIONARY_FRONT.split('\n')) {
-      if (!row) continue;
-      const prefixLength = Math.max(0, row.charCodeAt(0) - 33);
-      const word = previous.slice(0, prefixLength) + row.slice(1);
-      previous = word;
-      words.push(normalizeSpellWord(word));
-    }
-    for (const word of SPELL_APP_WORDS) words.push(normalizeSpellWord(word));
-    for (const word of settings.customDictionary || []) words.push(normalizeSpellWord(word));
-    spellDictionary = new Set(words);
-    spellBuckets = new Map();
-    for (const word of spellDictionary) {
-      if (!word || !/^[\p{L}]/u.test(word)) continue;
-      const key = `${word[0]}:${word.length}`;
-      if (!spellBuckets.has(key)) spellBuckets.set(key, []);
-      spellBuckets.get(key).push(word);
-    }
-    return spellDictionary;
+  // The word list is large (~800 KB, 166,000 words), so it never takes part in startup: it is
+  // fetched and unpacked in the background the first time there is rich text to check, in short
+  // slices that keep typing and scrolling responsive. The standalone build has it inline already.
+  const SPELL_DICTIONARY_URL = './assets/js/01-spell-dictionary.js';
+  const SPELL_SLICE_MS = 8;
+  let spellDictionaryPromise = null;
+  let spellCustomWords = null;
+
+  function loadSpellDictionaryData() {
+    if (typeof SPELL_DICTIONARY_FRONT === 'string') return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = SPELL_DICTIONARY_URL;
+      script.onload = resolve;
+      script.onerror = () => { script.remove(); reject(new Error('Spelling dictionary could not be loaded.')); };
+      document.head.appendChild(script);
+    });
   }
 
+  async function buildSpellDictionary() {
+    await loadSpellDictionaryData();
+    const data = SPELL_DICTIONARY_FRONT, words = new Set(), buckets = new Map();
+    const add = word => {
+      if (!word || words.has(word)) return;
+      words.add(word);
+      if (!/^\p{L}/u.test(word)) return;
+      const key = `${word[0]}:${word.length}`, bucket = buckets.get(key);
+      if (bucket) bucket.push(word); else buckets.set(key, [word]);
+    };
+    let previous = '', position = 0, sliceStart = performance.now(), count = 0;
+    while (position < data.length) {
+      let end = data.indexOf('\n', position);
+      if (end < 0) end = data.length;
+      if (end > position) {
+        previous = previous.slice(0, Math.max(0, data.charCodeAt(position) - 33)) + data.slice(position + 1, end);
+        add(normalizeSpellWord(previous));
+      }
+      position = end + 1;
+      if (++count % 128 === 0 && performance.now() - sliceStart > SPELL_SLICE_MS) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+        sliceStart = performance.now();
+      }
+    }
+    for (const word of SPELL_APP_WORDS) add(normalizeSpellWord(word));
+    spellBuckets = buckets;
+    spellDictionary = words;
+  }
+
+  function prepareSpellDictionary() {
+    if (!spellDictionaryPromise) {
+      spellDictionaryPromise = buildSpellDictionary().catch(error => {
+        spellDictionaryPromise = null; // e.g. offline before it was cached: retry on a later check
+        throw error;
+      });
+    }
+    return spellDictionaryPromise;
+  }
+
+  function customSpellWords() {
+    if (!spellCustomWords) spellCustomWords = new Set((settings.customDictionary || []).map(normalizeSpellWord));
+    return spellCustomWords;
+  }
+
+  // The built-in list never changes, so only the user's own words need refreshing.
   function rebuildSpellDictionary() {
-    spellDictionary = null;
-    spellBuckets = null;
-    ensureSpellDictionary();
+    spellCustomWords = null;
   }
 
   function isSpellcheckableWord(word) {
     const normalized = normalizeSpellWord(word);
     if (!normalized || normalized.length > 64) return false;
     if (/^[A-Z]{2,8}$/.test(word)) return false; // likely acronym
-    return !ensureSpellDictionary().has(normalized);
+    return !spellDictionary.has(normalized) && !customSpellWords().has(normalized);
   }
 
   function currentSpellIgnoreSet() {
@@ -170465,7 +170503,11 @@ $tec
       clearSpellHighlights();
       return;
     }
-    ensureSpellDictionary();
+    if (!spellDictionary) {
+      if (!el.editor.textContent.trim()) { clearSpellHighlights(); return; }
+      prepareSpellDictionary().then(() => scheduleSpellcheck(0), error => console.warn(error));
+      return;
+    }
     const ignored = currentSpellIgnoreSet();
     const ranges = [];
     const errors = [];
@@ -170555,7 +170597,7 @@ $tec
   }
 
   function spellSuggestions(word, limit = 6) {
-    ensureSpellDictionary();
+    if (!spellDictionary) return [];
     const target = normalizeSpellWord(word);
     const scored = [];
     const seen = new Set();
@@ -170566,6 +170608,7 @@ $tec
       const distance = boundedDamerauLevenshtein(target, candidate, maxDistance);
       if (distance <= maxDistance) scored.push({candidate, distance});
     };
+    for (const candidate of customSpellWords()) collect(candidate, 2);
     // Most spelling errors retain their first letter. This keeps suggestion generation fast.
     for (let len=Math.max(1,target.length-2); len<=target.length+2; len++) {
       for (const candidate of spellBuckets.get(`${first}:${len}`) || []) collect(candidate, 2);
@@ -170862,7 +170905,7 @@ $tec
       req.onerror = () => reject(req.error);
     });
   }
-  function storeGetAll(storeName){return new Promise((resolve,reject)=>{const r=db.transaction(storeName,'readonly').objectStore(storeName).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+  function storeGetAll(storeName,range=null){return new Promise((resolve,reject)=>{const r=db.transaction(storeName,'readonly').objectStore(storeName).getAll(range);r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
   function storeGet(storeName,id){return new Promise((resolve,reject)=>{const r=db.transaction(storeName,'readonly').objectStore(storeName).get(id);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}
   function storePut(storeName,value){return new Promise((resolve,reject)=>{const r=db.transaction(storeName,'readwrite').objectStore(storeName).put(value);r.onsuccess=()=>resolve(value);r.onerror=()=>reject(r.error);});}
   function storeClear(storeName){return new Promise((resolve,reject)=>{const r=db.transaction(storeName,'readwrite').objectStore(storeName).clear();r.onsuccess=()=>resolve();r.onerror=()=>reject(r.error);});}
@@ -179379,7 +179422,6 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
     // scripts have executed. This preserves the old single-script hoisting behavior.
     settings = loadSettings();
     setupManifest();
-    setupPwaRuntime();
     buildColorPalette();
     buildSpecialChars();
     applySettings();
@@ -179390,8 +179432,6 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
     try {
       db = await openDb();
       await loadStorageOverflow();
-      await purgeExpiredTrash();
-      await refreshRestoreSafetyUi();
       await refreshFiles();
       const restored = await restoreSession() || restoreDrafts();
       if (!restored) { newTab('', { name: uniqueUntitledName(), dirty: false }); status(''); }
@@ -179401,6 +179441,17 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
       toast('Storage initialization failed.');
       newTab('', { name: 'Untitled', dirty: false });
     }
+    setTimeout(finishStartup, 0);
+  }
+
+  // Housekeeping that must not delay showing the user's notes.
+  async function finishStartup() {
+    setupPwaRuntime();
+    if (!db) return;
+    try {
+      await refreshRestoreSafetyUi();
+      await purgeExpiredTrash();
+    } catch (error) { console.warn('Startup housekeeping failed:', error); }
   }
 
 

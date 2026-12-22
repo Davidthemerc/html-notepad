@@ -1,6 +1,6 @@
-# HTML Notepad v3.5.2
+# HTML Notepad v3.6.0
 
-HTML Notepad is an offline-first browser notepad with an IndexedDB-backed virtual filesystem. Version 3.5.2 provides both a modular hosted/PWA build and the traditional single-file standalone build.
+HTML Notepad is an offline-first browser notepad with an IndexedDB-backed virtual filesystem. Version 3.6.0 provides both a modular hosted/PWA build and the traditional single-file standalone build.
 
 ## Repository layout
 
