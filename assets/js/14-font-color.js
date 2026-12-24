@@ -119,8 +119,10 @@
     color = normalizeHexColor(color);
     el.editor.focus();
     restoreEditorSelection();
-    try { document.execCommand('styleWithCSS', false, true); } catch {}
-    try { document.execCommand('foreColor', false, color); } catch {}
+    if (!formatLargeSelection('foreColor', color)) {
+      try { document.execCommand('styleWithCSS', false, true); } catch {}
+      try { document.execCommand('foreColor', false, color); } catch {}
+    }
     addColorToHistory(color);
     markDirtyFromEditor();
     updateFormatState();

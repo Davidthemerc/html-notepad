@@ -163,6 +163,7 @@
     else if (key === '7' && event.shiftKey && isMarkdownEditing()) { event.preventDefault(); runOrderedList(); }
     else if (key === '8' && event.shiftKey && isMarkdownEditing()) { event.preventDefault(); runUnorderedList(); }
     else if (key === '7' && event.shiftKey && !isMarkdownTab()) { event.preventDefault(); exec('insertOrderedList', true); }
+    else if ((key === '9' || key === '(') && event.shiftKey) { event.preventDefault(); runChecklist(); }
     else if (key === '8' && event.shiftKey && !isMarkdownTab()) { event.preventDefault(); exec('insertUnorderedList', true); }
     // Ctrl/Cmd+B and Ctrl/Cmd+I remain native contenteditable shortcuts for Rich Text.
   }

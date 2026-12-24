@@ -1574,7 +1574,7 @@ body.plain-active .editor-shell:has(> #findBar:not([hidden])) {
 }
 
 /* Very narrow phones: slightly tighter toolbar buttons so the collapsed row stays on one line. */
-@media (max-width: 400px) {
+@media (max-width: 430px) {
   #formatToolbar { gap: 3px; padding-left: 6px; padding-right: 6px; }
   #formatToolbar > button { min-width: 34px !important; padding-left: 6px; padding-right: 6px; }
   #formatToolbar > #toolbarExpandBtn { min-width: 34px !important; }
@@ -1582,3 +1582,12 @@ body.plain-active .editor-shell:has(> #findBar:not([hidden])) {
 @media (max-width: 345px) {
   #formatToolbar > button, #formatToolbar > #toolbarExpandBtn { min-width: 30px !important; padding-left: 4px; padding-right: 4px; }
 }
+
+/* Checklists: the box sits in the list margin and is drawn here, so it is never part of the text. */
+ul.checklist{list-style:none;padding-left:2em}
+ul.checklist>li{position:relative}
+ul.checklist>li::before{content:"";position:absolute;left:-1.7em;top:.22em;width:1.1em;height:1.1em;box-sizing:border-box;border:2px solid currentColor;border-radius:.2em;text-decoration:none;cursor:pointer}
+ul.checklist>li[data-checked]{opacity:.6;text-decoration:line-through}
+ul.checklist>li[data-checked]::after{content:"";position:absolute;left:-1.33em;top:.36em;width:.32em;height:.6em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+/* Phones wide enough for one more button keep Checklist in the collapsed toolbar row. */
+@media (min-width:380px) and (max-width:760px){.toolbar:not(.mobile-expanded) #checklistBtn{display:inline-flex!important}}

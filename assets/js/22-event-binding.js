@@ -443,13 +443,35 @@
     el.fontSizeSelect.addEventListener('pointerdown', rememberEditorSelection);
     el.fontSizeSelect.addEventListener('change', () => applyFontSizePx(el.fontSizeSelect.value));
     el.undoBtn.addEventListener('click', () => {
-      if (isSourceTab()) { el.markdownSource.focus(); document.execCommand('undo'); markDirtyFromEditor(); updateLineNumbers(); }
+      if (isSourceTab()) { el.markdownSource.focus(); if (stepEditHistory()) return; document.execCommand('undo'); markDirtyFromEditor(); updateLineNumbers(); }
       else exec('undo', true);
     });
     el.redoBtn.addEventListener('click', () => {
-      if (isSourceTab()) { el.markdownSource.focus(); document.execCommand('redo'); markDirtyFromEditor(); updateLineNumbers(); }
+      if (isSourceTab()) { el.markdownSource.focus(); if (stepEditHistory(true)) return; document.execCommand('redo'); markDirtyFromEditor(); updateLineNumbers(); }
       else exec('redo', true);
     });
+    el.checklistBtn.addEventListener('pointerdown', rememberRichListSelection);
+    el.checklistBtn.addEventListener('mousedown', event => event.preventDefault());
+    el.checklistBtn.addEventListener('click', runChecklist);
+    for (const surface of [el.editor, el.markdownSource]) {
+      surface.addEventListener('keydown', event => {
+        handleHistoryKeys(event);
+        const mod = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
+        if (mod && event.key === 'Enter' && toggleChecklistAtCaret()) event.preventDefault();
+        else if (mod && surface === el.editor && /^[biu]$/i.test(event.key) &&
+          formatLargeSelection({ b: 'bold', i: 'italic', u: 'underline' }[event.key.toLowerCase()])) { event.preventDefault(); event.stopPropagation(); }
+      });
+    }
+    el.editor.addEventListener('beforeinput', untickMergedItem);
+    // Ticking a box must not move the caret or open the phone keyboard.
+    el.editor.addEventListener('mousedown', event => { if (checklistItemAtBox(event)) event.preventDefault(); });
+    el.editor.addEventListener('click', event => {
+      const item = checklistItemAtBox(event);
+      if (item) toggleChecklistItem(item);
+    });
+    el.markdownSource.addEventListener('pointerdown', () => { sourceHadFocus = document.activeElement === el.markdownSource; });
+    el.markdownSource.addEventListener('click', handlePlainBoxTap);
+    el.markdownSource.addEventListener('input', event => { noteOrdinaryInput(event); continueSourceChecklist(event); });
     // Select All / Copy: keep the editor focused when the button is pressed so its selection survives.
     for (const button of [el.selectAllBtn, el.copyBtn]) {
       button.addEventListener('mousedown', event => event.preventDefault());

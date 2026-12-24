@@ -297,6 +297,72 @@ async function suite(browser, label, url, { mobile = false } = {}) {
     await newDoc('Plain'); eq(await locked(), false, 'new note after a long one');
     await page.evaluate(() => { tabs = tabs.filter(t => !['Normal', 'Long', 'Keys', 'Button', 'Extreme'].includes(t.name)); renderTabs(); persistUnsavedDrafts(); });
   });
+  await test('large formatting changes and Replace All can be undone and redone', async () => {
+    await newDoc('Rich');
+    const html = () => page.evaluate(() => serializedEditorHtml());
+    await page.evaluate(() => { el.editor.innerHTML = Array.from({ length: 60 }, (_, i) => `<div>Line ${i} <b>bold</b> words</div>`).join(''); });
+    await page.click('#editor div >> nth=0'); await page.keyboard.press('End'); await page.keyboard.type('Q');
+    const base = await html();
+    const changes = [() => applyFontSizePx(24), () => applyFontColor('#ff0000'), () => exec('bold', true), () => exec('underline', true), () => clearFormatting()];
+    for (const change of changes) {
+      await click('selectAllBtn'); await page.evaluate(() => rememberEditorSelection()); await page.evaluate(change);
+      const changed = await html(); ok(changed !== base, `${change} changed nothing`);
+      await click('undoBtn'); eq(await html(), base, 'undo'); await click('redoBtn'); eq(await html(), changed, 'redo');
+      await page.keyboard.press('Control+z'); eq(await html(), base, 'Ctrl+Z');
+    }
+    await page.keyboard.press('Control+z'); ok(!(await html()).includes('Q'), 'older typing can still be undone afterwards');
+    await page.keyboard.press('Control+h'); await page.fill('#findInput', 'words'); await page.fill('#replaceInput', 'WORDS');
+    const before = await html(); await click('replaceAllBtn'); ok((await html()).includes('WORDS'), 'replaced');
+    await click('undoBtn'); eq(await html(), before, 'Replace All undone'); await click('findCloseBtn');
+  });
+  await test('formatting off on part of a line keeps the rest formatted', async () => {
+    await page.evaluate(() => {
+      el.editor.innerHTML = '<div><u><b>HEAD first</b></u></div>' + '<div><u>under</u> x</div>'.repeat(50) + '<div><u>last TAIL</u></div>';
+      const texts = [], walker = document.createTreeWalker(el.editor, NodeFilter.SHOW_TEXT); while (walker.nextNode()) texts.push(walker.currentNode);
+      const range = document.createRange(); range.setStart(texts[0], 5); range.setEnd(texts[texts.length - 1], 4);
+      el.editor.focus(); getSelection().removeAllRanges(); getSelection().addRange(range); exec('underline', true);
+    });
+    const html = await page.evaluate(() => el.editor.innerHTML);
+    ok(html.startsWith('<div><u><b>HEAD </b></u><b>first</b></div><div>under x') && html.endsWith('<div>last<u> TAIL</u></div>'), html.slice(0, 80));
+  });
+  await test('checklists: create, continue, tick, undo, turn off and export', async () => {
+    await newDoc('Rich');
+    const html = () => page.evaluate(() => el.editor.innerHTML);
+    const box = async index => {
+      const [x, y] = await page.evaluate(i => { const r = el.editor.querySelectorAll('ul.checklist li')[i].getBoundingClientRect(); return [r.left - 18, r.top + r.height / 2]; }, index);
+      if (mobile) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y);
+      await page.waitForTimeout(80);
+    };
+    await page.click('#editor'); await page.keyboard.type('Walmart'); await page.keyboard.press('Enter');
+    await click('checklistBtn'); await page.keyboard.type('Milk'); await page.keyboard.press('Enter'); await page.keyboard.type('Bread');
+    const list = 'Walmart<div><ul class="checklist"><li>Milk</li><li>Bread</li></ul></div>', ticked = list.replace('<li>Milk', '<li data-checked="">Milk');
+    eq(await html(), list);
+    await page.evaluate(() => document.activeElement.blur()); await box(0);
+    eq(await html(), ticked); ok(await page.evaluate(() => document.activeElement !== el.editor), 'ticking does not focus the editor');
+    await click('undoBtn'); eq(await html(), list); await click('redoBtn'); eq(await html(), ticked);
+    eq(await page.evaluate(() => htmlToPlainText(el.editor.innerHTML).trim()), 'Walmart\n☑ Milk\n☐ Bread');
+    ok((await page.evaluate(async () => (await importDocxFile(new File([await htmlToDocx(el.editor.innerHTML)], 'x.docx'))).html)).includes('☑ Milk'), 'Word export');
+    await page.evaluate(() => { const t = el.editor.querySelector('li').firstChild; el.editor.focus(); getSelection().collapse(t, t.length); });
+    await page.keyboard.press('Enter'); await page.keyboard.type('Eggs');
+    eq(await html(), ticked.replace('Milk</li>', 'Milk</li><li>Eggs</li>'), 'new item starts unticked');
+    await page.evaluate(() => { const t = el.editor.querySelector('li').firstChild; getSelection().collapse(t, 0); });
+    await page.keyboard.press('Backspace'); ok(!(await html()).includes('line-through'), 'merging a ticked item leaves no strike-through');
+    await page.evaluate(() => { el.editor.innerHTML = '<ul class="checklist"><li>a</li><li data-checked="">b</li><li>c</li></ul>'; getSelection().collapse(el.editor.querySelectorAll('li')[1].firstChild, 1); });
+    await click('checklistBtn'); eq(await html(), '<ul class="checklist"><li>a</li></ul><div>b</div><ul class="checklist"><li>c</li></ul>', 'turned off for one line');
+    await page.evaluate(() => { el.editor.innerHTML = ''; el.editor.focus(); }); await click('unorderedListBtn'); await page.keyboard.type('x');
+    ok(/<ul><li>x/.test(await html()), 'bullets can start on an empty line');
+  });
+  await test('checklists in plain text and Markdown', async () => {
+    const value = () => page.evaluate(() => el.markdownSource.value);
+    await newDoc('Plain'); await page.fill('#markdownSource', 'Milk\nBread'); await click('selectAllBtn'); await click('checklistBtn');
+    eq(await value(), '☐ Milk\n☐ Bread');
+    await page.evaluate(() => { const a = el.markdownSource; a.setSelectionRange(a.value.length, a.value.length); });
+    await page.keyboard.press('Enter'); await page.keyboard.type('Eggs'); eq(await value(), '☐ Milk\n☐ Bread\n☐ Eggs');
+    await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); eq(await value(), '☐ Milk\n☐ Bread\n☐ Eggs\n', 'Enter on an empty item ends the list');
+    await page.evaluate(() => el.markdownSource.setSelectionRange(1, 1)); await page.keyboard.press('Control+Enter'); ok((await value()).startsWith('☑ Milk'), 'Ctrl+Enter ticks');
+    await newDoc('Markdown'); await page.fill('#markdownSource', '- Milk\nBread'); await click('selectAllBtn'); await click('checklistBtn');
+    eq(await value(), '- [ ] Milk\n- [ ] Bread'); await click('checklistBtn'); eq(await value(), 'Milk\nBread');
+  });
   await test('Markdown: footnotes and list-item continuation lines', async () => {
     const html = await render('Hi[^a] there.\n\n[^a]: The note\n\n- one\n  more\n- two');
     ok(html.includes('<sup class="fnref">1</sup>') && html.includes('<section class="footnotes">') && html.includes('The note'), 'footnote');

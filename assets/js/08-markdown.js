@@ -389,8 +389,10 @@
       selection.removeAllRanges();
       selection.addRange(range);
     }
+    // With just a caret, the single empty item is where the user is about to type.
+    const caretOnly = getSelection()?.isCollapsed;
     exec(command, true);
-    separateEmptyRichListItems();
+    if (!caretOnly) separateEmptyRichListItems();
     markDirtyFromEditor();
   }
 

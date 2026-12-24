@@ -220,7 +220,10 @@
   function exec(command, markChange = false) {
     if (!requireActiveDocument()) return;
     el.editor.focus();
+    if ((command === 'undo' || command === 'redo') && stepEditHistory(command === 'redo')) return;
+    if (formatLargeSelection(command)) return;
     try { document.execCommand(command, false, null); } catch {}
+    if (command === 'indent') normalizeChecklists();
     if (markChange) markDirtyFromEditor();
     updateFormatState();
   }
@@ -233,6 +236,13 @@
       [el.justifyRightBtn, 'justifyRight'],
       [el.unorderedListBtn, 'insertUnorderedList'], [el.orderedListBtn, 'insertOrderedList']
     ];
+    const large = largeSelectionRange();
+    if (large) {   // the browser's own queries are slow on long selections
+      const first = firstSelectedText(large);
+      for (const [button, command] of stateButtons) button.classList.toggle('active', !!first && /^(bold|italic|underline)$/.test(command) && toggleFormatActive(command, first));
+      updateTypographyControls();
+      return;
+    }
     try {
       for (const [button, command] of stateButtons) button.classList.toggle('active', document.queryCommandState(command));
     } catch {

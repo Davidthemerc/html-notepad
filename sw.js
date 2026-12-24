@@ -1,4 +1,4 @@
-const CACHE_NAME = 'html-notepad-v3.6.1';
+const CACHE_NAME = 'html-notepad-v3.7.0';
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -21,7 +21,9 @@ const APP_SHELL = [
   "./assets/js/12-backup-restore.js",
   "./assets/js/13-editor-selection-links.js",
   "./assets/js/14-font-color.js",
+  "./assets/js/14a-bulk-edits.js",
   "./assets/js/15-document-tools.js",
+  "./assets/js/15a-checklists.js",
   "./assets/js/16-context-clipboard-print.js",
   "./assets/js/17-dirty-recovery-settings.js",
   "./assets/js/18-find-replace.js",

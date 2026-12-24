@@ -3,6 +3,9 @@
   // ===========================================================================
 
   function handleEditorInput(event) {
+    noteOrdinaryInput(event);
+    if (event.inputType === 'insertParagraph') fixNewChecklistItem();
+    normalizeChecklists();
     markDirtyFromEditor();
     updateLineNumbers();
     scheduleSpellcheck();

@@ -255,7 +255,10 @@
     return true;
   }
 
-  function replaceOne(){
+  function replaceOne(){ (isSourceTab()?withSourceUndo:withRichUndo)(replaceCurrentMatch); }
+  function replaceAll(){ if(el.findInput.value)(isSourceTab()?withSourceUndo:withRichUndo)(replaceEveryMatch); }
+
+  function replaceCurrentMatch(){
     if(findIndex<0||!findMatches.length)return;
     const match=findMatches[findIndex];
     if(isSourceTab()){
@@ -267,7 +270,7 @@
     markDirtyFromEditor();updateLineNumbers();scheduleSpellcheck();refreshFindMatches();
   }
 
-  function replaceAll(){
+  function replaceEveryMatch(){
     const needle=el.findInput.value;
     if(!needle)return;
     const replacement=el.replaceInput.value;

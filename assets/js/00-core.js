@@ -1,4 +1,4 @@
-  const APP_VERSION = '3.6.1';
+  const APP_VERSION = '3.7.0';
   const DB_NAME = 'HTMLNotepadDB';
   const DB_VERSION = 3;
   const FILE_STORE = 'files';
@@ -212,6 +212,7 @@
     equalsLineBtn: $('equalsLineBtn'),
     selectAllBtn: $('selectAllBtn'),
     copyBtn: $('copyBtn'),
+    checklistBtn: $('checklistBtn'),
     lineNumberGutter: $('lineNumberGutter'),
     spellContextSection: $('spellContextSection'),
     spellContextWord: $('spellContextWord'),

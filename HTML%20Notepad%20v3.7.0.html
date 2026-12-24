@@ -1588,7 +1588,7 @@ body.plain-active .editor-shell:has(> #findBar:not([hidden])) {
 }
 
 /* Very narrow phones: slightly tighter toolbar buttons so the collapsed row stays on one line. */
-@media (max-width: 400px) {
+@media (max-width: 430px) {
   #formatToolbar { gap: 3px; padding-left: 6px; padding-right: 6px; }
   #formatToolbar > button { min-width: 34px !important; padding-left: 6px; padding-right: 6px; }
   #formatToolbar > #toolbarExpandBtn { min-width: 34px !important; }
@@ -1596,6 +1596,15 @@ body.plain-active .editor-shell:has(> #findBar:not([hidden])) {
 @media (max-width: 345px) {
   #formatToolbar > button, #formatToolbar > #toolbarExpandBtn { min-width: 30px !important; padding-left: 4px; padding-right: 4px; }
 }
+
+/* Checklists: the box sits in the list margin and is drawn here, so it is never part of the text. */
+ul.checklist{list-style:none;padding-left:2em}
+ul.checklist>li{position:relative}
+ul.checklist>li::before{content:"";position:absolute;left:-1.7em;top:.22em;width:1.1em;height:1.1em;box-sizing:border-box;border:2px solid currentColor;border-radius:.2em;text-decoration:none;cursor:pointer}
+ul.checklist>li[data-checked]{opacity:.6;text-decoration:line-through}
+ul.checklist>li[data-checked]::after{content:"";position:absolute;left:-1.33em;top:.36em;width:.32em;height:.6em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+/* Phones wide enough for one more button keep Checklist in the collapsed toolbar row. */
+@media (min-width:380px) and (max-width:760px){.toolbar:not(.mobile-expanded) #checklistBtn{display:inline-flex!important}}
 
 </style>
 </head>
@@ -1630,6 +1639,7 @@ body.plain-active .editor-shell:has(> #findBar:not([hidden])) {
     <button id="equalsLineBtn" title="Underline with = signs: fills this line (or a new line under it) with = as long as the line above" aria-label="Equals underline">=</button>
     <button id="selectAllBtn" title="Select all text (Ctrl+A)" aria-label="Select all"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/><path d="M8 9h8M8 12h8M8 15h5"/></svg></button>
     <button id="copyBtn" title="Copy the selection, or the whole document if nothing is selected" aria-label="Copy"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button>
+    <button id="checklistBtn" class="mobile-extra md-edit-control" title="Checklist (Ctrl+Shift+9)" aria-label="Checklist"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7" height="7" rx="1.5"/><path d="M4.8 7.6l1.4 1.4 2.4-3"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 7.5h7M14 17.5h7"/></svg></button>
     <button id="clearFormattingBtn" class="mobile-extra rich-only" title="Clear formatting from selected text" aria-label="Clear formatting">Tx</button>
     <div class="toolbar-menu-wrap mobile-extra rich-only">
       <button id="editToolsBtn" title="Editing tools" aria-label="Editing tools">Edit ▾</button>
@@ -1806,7 +1816,7 @@ body.plain-active .editor-shell:has(> #findBar:not([hidden])) {
     <span id="charCount">0 chars</span>
     <span id="cursorPosition">Ln 1, Col 1</span>
     <span class="zoom-control"><button id="zoomOutBtn" title="Zoom out">−</button><span id="zoomLabel">100%</span><button id="zoomInBtn" title="Zoom in">+</button></span>
-    <span>v3.6.1</span>
+    <span>v3.7.0</span>
   </div>
 </div>
 
@@ -2126,7 +2136,7 @@ body.plain-active .editor-shell:has(> #findBar:not([hidden])) {
   <div class="manual-head">
     <div>
       <div id="manualDialogTitle" class="manual-title">HTML Notepad User Manual</div>
-      <div class="manual-version">Integrated Help · v3.6.1</div>
+      <div class="manual-version">Integrated Help · v3.7.0</div>
     </div>
     <button id="manualCloseTopBtn" type="button" class="manual-close" title="Close Manual (Esc)" aria-label="Close Manual">×</button>
   </div>
@@ -2148,7 +2158,7 @@ body.plain-active .editor-shell:has(> #findBar:not([hidden])) {
 </dialog>
 
 <div id="manualSectionStore" hidden>
-<section data-manual-id="overview" data-manual-title="Overview"><h2>Version 3.6.1</h2>
+<section data-manual-id="overview" data-manual-title="Overview"><h2>Version 3.7.0</h2>
 <p>HTML Notepad is a self-contained, offline notepad that runs in a web
 browser. It provides tabs, rich-text formatting, folders, embedded
 images, search tools, printing, backups, and session recovery without
@@ -2161,7 +2171,7 @@ operating system unless you explicitly export a document or create a
 JSON backup.</p>
 <hr /></section>
 <section data-manual-id="starting-html-notepad" data-manual-title="1. Starting HTML Notepad"><h2>1. Starting HTML Notepad</h2>
-<p>For the standalone edition, open <code>HTML Notepad v3.6.1.html</code> in a modern browser. The standalone app runs entirely from the local HTML file and does not need an internet connection. The modular edition can instead be hosted over HTTPS and installed as a Progressive Web App (PWA).</p>
+<p>For the standalone edition, open <code>HTML Notepad v3.7.0.html</code> in a modern browser. The standalone app runs entirely from the local HTML file and does not need an internet connection. The modular edition can instead be hosted over HTTPS and installed as a Progressive Web App (PWA).</p>
 <p>A new, empty <strong>Untitled</strong> document is available when
 there is no previous workspace to restore. HTML Notepad also remembers
 the prior session, including open tabs, the active tab, tab order,
@@ -2517,6 +2527,13 @@ Table of Contents it is detected (the static page-numbered list is not copied);
 use <strong>Outline</strong> to jump between the headings instead. This is a basic
 import, not full Word compatibility: headers, footers, footnotes, comments,
 text boxes, and page layout are not carried over.</p>
+<h3>Checklists</h3>
+<p>The <strong>Checklist</strong> button (Ctrl+Shift+9) starts a checklist, or turns the
+selected lines or bullets into one. Tap the box to tick an item; Enter starts the next
+item and Enter on an empty item ends the list. Ctrl+Enter ticks the item at the cursor.
+Tap the button again to turn items back into ordinary lines. In plain text the boxes are
+the characters ☐ and ☑; in Markdown they are <code>- [ ]</code> items you can tick in Preview.
+Ticks are kept when exporting to TXT, RTF, HTML and Word.</p>
 <h3>= underline button</h3>
 <p>The <strong>=</strong> button in the formatting toolbar (next to Underline, always
 visible, including on phones) makes a plain-text style underline. Put the cursor
@@ -3172,12 +3189,12 @@ Press <strong>/</strong> or <strong>Ctrl+F</strong> to focus manual
 search, <strong>Alt+Up</strong> or <strong>Alt+Down</strong> to move
 between sections, and <strong>Escape</strong> to close the popup.</p>
 <hr />
-<p><em>HTML Notepad User Manual — v3.6.1</em></p></section>
+<p><em>HTML Notepad User Manual — v3.7.0</em></p></section>
 
 <section data-manual-id="pwa-and-standalone-builds" data-manual-title="28. PWA and Standalone Builds"><h2>28. PWA and Standalone Builds</h2>
-<p>Version 3.6.1 is published in two forms that share the same application code and features.</p>
+<p>Version 3.7.0 is published in two forms that share the same application code and features.</p>
 <ul>
-<li><strong>Standalone HTML:</strong> <code>HTML Notepad v3.6.1.html</code> remains a single local file. It can be opened directly from a device and requires no server. A directly opened local file is not a normal installable PWA.</li>
+<li><strong>Standalone HTML:</strong> <code>HTML Notepad v3.7.0.html</code> remains a single local file. It can be opened directly from a device and requires no server. A directly opened local file is not a normal installable PWA.</li>
 <li><strong>Modular/PWA:</strong> the GitHub build uses <code>index.html</code>, <code>assets/styles.css</code>, separate responsibility-based JavaScript files under <code>assets/js/</code>, <code>manifest.webmanifest</code>, icons, and <code>sw.js</code>. The hosted PWA runs those separate JavaScript files directly; it does not use a monolithic <code>app.js</code>. Shared runtime state is initialized during startup after all ordered scripts have loaded, so cross-file dependencies do not rely on single-file function hoisting. The service worker only intercepts same-origin HTTP/HTTPS requests; browser-extension and other non-web schemes are ignored. The Find/Replace bar reserves its own height above the ruler on desktop. Host the built folder over HTTPS (for example with GitHub Pages or Cloudflare Pages) to make it installable and to allow the service worker to cache the application shell for offline launches.</li>
 </ul>
 <p>The hosted PWA does not upload Notepad documents. Saved documents, folders, images, settings, and drafts continue to use browser-local IndexedDB and localStorage. The hosting server supplies the application files themselves.</p>
@@ -3218,7 +3235,7 @@ between sections, and <strong>Escape</strong> to close the popup.</p>
 </dialog>
 
 <script>
-  const APP_VERSION = '3.6.1';
+  const APP_VERSION = '3.7.0';
   const DB_NAME = 'HTMLNotepadDB';
   const DB_VERSION = 3;
   const FILE_STORE = 'files';
@@ -3432,6 +3449,7 @@ between sections, and <strong>Escape</strong> to close the popup.</p>
     equalsLineBtn: $('equalsLineBtn'),
     selectAllBtn: $('selectAllBtn'),
     copyBtn: $('copyBtn'),
+    checklistBtn: $('checklistBtn'),
     lineNumberGutter: $('lineNumberGutter'),
     spellContextSection: $('spellContextSection'),
     spellContextWord: $('spellContextWord'),
@@ -172659,8 +172677,10 @@ $tec
       selection.removeAllRanges();
       selection.addRange(range);
     }
+    // With just a caret, the single empty item is where the user is about to type.
+    const caretOnly = getSelection()?.isCollapsed;
     exec(command, true);
-    separateEmptyRichListItems();
+    if (!caretOnly) separateEmptyRichListItems();
     markDirtyFromEditor();
   }
 
@@ -173406,7 +173426,13 @@ $tec
 
   function htmlToPlainText(source) {
     const d=document.createElement('div'); d.innerHTML=source||'';
+    d.querySelectorAll('ul.checklist > li').forEach(li=>li.prepend(`${checklistMark(li)} `));
     d.querySelectorAll('br').forEach(br=>br.replaceWith('\n'));
+    // The first line of a note is often bare text directly followed by a block.
+    d.querySelectorAll('p,div,ul,ol,li,h1,h2,h3,h4,h5,h6,blockquote,pre,table').forEach(n=>{
+      const previous=n.previousSibling;
+      if(previous && !/^(P|DIV|UL|OL|LI|H[1-6]|BLOCKQUOTE|PRE|TABLE)$/.test(previous.nodeName) && previous.textContent.trim() && !previous.textContent.endsWith('\n')) n.before('\n');
+    });
     d.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6').forEach(n=>{ if(!n.textContent.endsWith('\n')) n.append('\n'); });
     return (d.textContent||'').replace(/\n{3,}/g,'\n\n').replace(/\u00a0/g,' ');
   }
@@ -173598,7 +173624,7 @@ $tec
         const bodyNodes = [...child.childNodes].filter(n => !(n.nodeType===Node.ELEMENT_NODE && (n.tagName==='UL'||n.tagName==='OL')));
         const body = bodyNodes.map(n => renderNode(n,depth+1)).join('');
         const left = 720 + depth * 360;
-        const prefix = ordered ? `${number++}.` : '\\bullet';
+        const prefix = ordered ? `${number++}.` : checklistMark(child) ? rtfEscapeText(checklistMark(child)) : '\\bullet';
         out += `\\pard\\li${left}\\fi-360 ${prefix}\\tab ${body}\\par\n`;
         for (const sub of nested) out += renderList(sub, sub.tagName === 'OL', depth+1);
       }
@@ -173673,7 +173699,7 @@ $tec
     if(f.protected && !protectedSessions.has(f.fileId || f.id))return toast('Unlock the protected file before exporting it.');
     const body=f.docType==='markdown'?renderMarkdown(f.content||''):(f.docType==='plain'?`<pre>${escapeHtmlText(f.content||'')}</pre>`:(f.content||''));
     const title=String(f.name||'Notepad Document').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title></head><body>'+body+'</body></html>';
+    const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+(/class="[^"]*checklist/.test(body)?`<style>${CHECKLIST_EXPORT_CSS}</style>`:'')+'</head><body>'+body+'</body></html>';
     downloadBlob(safeDiskName(f.name,'.html'),doc,'text/html;charset=utf-8');
   }
 
@@ -173803,6 +173829,7 @@ $tec
   function clearFormatting() {
     if (!requireActiveDocument()) return;
     restoreEditorSelection(); el.editor.focus();
+    if (formatLargeSelection('removeFormat')) return;
     try { document.execCommand('removeFormat',false,null); } catch {}
     markDirtyFromEditor(); updateFormatState();
   }
@@ -174554,7 +174581,9 @@ $tec
           else runs += await inlineXml(child, ctx.props, false);
         }
         runs = runs.replace(/(<w:r><w:br\/><\/w:r>)+$/, '');
-        out += paragraph(runs, { style: 'ListParagraph', num: { id, level: Math.min(level, 8) }, align: alignOf(item) }) + nested;
+        const mark = checklistMark(item);
+        if (mark) out += paragraph(runXml(`${mark} `, ctx.props) + runs, { style: 'ListParagraph', indent: 720 + level * 360, align: alignOf(item) }) + nested;
+        else out += paragraph(runs, { style: 'ListParagraph', num: { id, level: Math.min(level, 8) }, align: alignOf(item) }) + nested;
       }
       return out;
     };
@@ -176760,8 +176789,10 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
     color = normalizeHexColor(color);
     el.editor.focus();
     restoreEditorSelection();
-    try { document.execCommand('styleWithCSS', false, true); } catch {}
-    try { document.execCommand('foreColor', false, color); } catch {}
+    if (!formatLargeSelection('foreColor', color)) {
+      try { document.execCommand('styleWithCSS', false, true); } catch {}
+      try { document.execCommand('foreColor', false, color); } catch {}
+    }
     addColorToHistory(color);
     markDirtyFromEditor();
     updateFormatState();
@@ -176990,6 +177021,243 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
   function propRow(label,value){return `<div class="prop-label">${escapeHtml(label)}</div><div>${escapeHtml(value)}</div>`;}
 
   // ===========================================================================
+  // LARGE EDITS: FAST FORMATTING WITH UNDO
+  // ===========================================================================
+  // The browser's formatting commands take time quadratic in the number of selected lines (seconds
+  // for 1,000 lines, minutes for more), so long selections are formatted directly in the DOM. The
+  // browser's undo cannot see such changes, so each one is recorded here as an undo step.
+  //
+  // A step is offered only while the note looks exactly as it did right after (or, for redo, right
+  // before) the change; until then undo/redo belong to the browser. The change is made on a copy of
+  // the note and undo puts the original nodes back, so older browser undo steps keep working.
+
+  const EDIT_HISTORY_LIMIT = 5;
+  const editHistories = new WeakMap();   // tab -> { undo: [], redo: [] }
+
+  function editHistory(tab = currentTab()) {
+    if (!editHistories.has(tab)) editHistories.set(tab, { undo: [], redo: [] });
+    return editHistories.get(tab);
+  }
+
+  function pushEditStep(step) {
+    const history = editHistory();
+    history.undo.push(step);
+    if (history.undo.length > EDIT_HISTORY_LIMIT) history.undo.shift();
+    history.redo = [];
+  }
+
+  // Ordinary typing after an undo makes the undone steps unreachable, as in any editor.
+  function noteOrdinaryInput(event) {
+    if (!/^history/.test(event?.inputType || '') && currentTab()) editHistory().redo = [];
+  }
+
+  function editorSelectionPaths() {
+    const sel = getSelection();
+    if (!sel?.rangeCount || !el.editor.contains(sel.anchorNode)) return null;
+    const range = sel.getRangeAt(0);
+    const path = node => {
+      const indexes = [];
+      for (; node !== el.editor; node = node.parentNode) indexes.unshift([...node.parentNode.childNodes].indexOf(node));
+      return indexes;
+    };
+    return { start: path(range.startContainer), startOffset: range.startOffset, end: path(range.endContainer), endOffset: range.endOffset };
+  }
+
+  function selectEditorPaths(paths) {
+    if (!paths) return;
+    try {
+      const node = path => path.reduce((at, index) => at.childNodes[index], el.editor);
+      const range = document.createRange();
+      range.setStart(node(paths.start), paths.startOffset);
+      range.setEnd(node(paths.end), paths.endOffset);
+      const sel = getSelection();
+      sel.removeAllRanges(); sel.addRange(range);
+      rememberEditorSelection();
+    } catch {}
+  }
+
+  function withRichUndo(change) {
+    const before = serializedEditorHtml(), beforeNodes = [...el.editor.childNodes], beforeSelection = editorSelectionPaths();
+    el.editor.replaceChildren(...beforeNodes.map(node => node.cloneNode(true)));
+    selectEditorPaths(beforeSelection);
+    change();
+    if (settings.autoLinks) linkifyEditorPreservingSelection(false);   // otherwise done on save, altering the note
+    const after = serializedEditorHtml();
+    if (after !== before) pushEditStep({ before, after, beforeNodes, beforeSelection, afterNodes: null, afterSelection: editorSelectionPaths() });
+  }
+
+  function withSourceUndo(change) {
+    const area = el.markdownSource, before = area.value, beforeCaret = area.selectionStart;
+    change();
+    if (area.value !== before) pushEditStep({ source: true, before, after: area.value, beforeCaret, afterCaret: area.selectionStart });
+  }
+
+  // Returns true if it handled the undo/redo; otherwise the browser should.
+  function stepEditHistory(redo = false) {
+    if (!currentTab()) return false;
+    const history = editHistory(), from = redo ? history.redo : history.undo, step = from[from.length - 1];
+    if (!step || !!step.source !== isSourceTab()) return false;
+    if (step.source) {
+      const area = el.markdownSource;
+      if (area.value !== (redo ? step.before : step.after)) return false;
+      setSourceText(redo ? step.after : step.before);
+      const caret = redo ? step.afterCaret : step.beforeCaret;
+      area.setSelectionRange(caret, caret);
+    } else {
+      if (serializedEditorHtml() !== (redo ? step.before : step.after)) return false;
+      const leaving = [...el.editor.childNodes], top = el.editor.scrollTop;
+      if (step.flip?.isConnected) step.flip.toggleAttribute('data-checked');
+      else if (step.flip) return false;
+      else if (redo) { step.beforeNodes = leaving; el.editor.replaceChildren(...step.afterNodes); selectEditorPaths(step.afterSelection); }
+      else { step.afterNodes = leaving; el.editor.replaceChildren(...step.beforeNodes); selectEditorPaths(step.beforeSelection); }
+      el.editor.scrollTop = top;
+      selectImage(null);
+      scheduleSpellcheck();
+    }
+    from.pop();
+    (redo ? history.undo : history.redo).push(step);
+    markDirtyFromEditor();
+    updateLineNumbers();
+    if (!el.findBar.hidden) refreshFindMatches({ fromTyping: true });
+    return true;
+  }
+
+  function handleHistoryKeys(event) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    const key = event.key.toLowerCase();
+    const redo = key === 'y' || (key === 'z' && event.shiftKey);
+    if ((redo || key === 'z') && stepEditHistory(redo)) event.preventDefault();
+  }
+
+  // ---- Direct formatting ----------------------------------------------------
+
+  function largeSelectionRange() {
+    const sel = getSelection();
+    if (isSourceTab() || !sel?.rangeCount || sel.isCollapsed || !el.editor.contains(sel.anchorNode)) return null;
+    const range = sel.getRangeAt(0);
+    if (range.toString().length > 4000) return range;
+    return el.editor.childNodes.length > 40 && range.cloneContents().childNodes.length > 40 ? range : null;
+  }
+
+  function firstSelectedText(range) {
+    const walker = document.createTreeWalker(range.commonAncestorContainer, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) if (walker.currentNode.nodeValue.trim() && range.intersectsNode(walker.currentNode)) return walker.currentNode;
+    return null;
+  }
+
+  const INLINE_FORMAT_TAGS = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'FONT', 'SPAN', 'SUB', 'SUP', 'CODE', 'SMALL', 'BIG', 'A']);
+  const isInlineFormat = node => node !== el.editor && INLINE_FORMAT_TAGS.has(node?.tagName) && !node.dataset.tab;
+
+  // Splits the inline elements around `node` so they no longer reach past it on one side.
+  function splitInlineAround(node, before) {
+    for (let parent = node.parentNode; isInlineFormat(parent); node = parent, parent = node.parentNode) {
+      if (!(before ? node.previousSibling : node.nextSibling)) continue;
+      const other = parent.cloneNode(false);
+      while (before ? node.previousSibling : node.nextSibling) {
+        if (before) other.append(parent.firstChild); else other.append(node.nextSibling);
+      }
+      if (before) parent.before(other); else parent.after(other);
+    }
+  }
+
+  function selectedTextNodes(range) {
+    const { startContainer, startOffset, endContainer, endOffset, commonAncestorContainer: common } = range;
+    if (common.nodeType === Node.TEXT_NODE) {
+      let node = common;
+      if (endOffset < node.length) node.splitText(endOffset);
+      if (startOffset > 0) node = node.splitText(startOffset);
+      return [node];
+    }
+    const walker = document.createTreeWalker(common, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.length && range.intersectsNode(node) && !/^(UL|OL|TABLE|TBODY|THEAD|TR)$/.test(node.parentNode.tagName)) nodes.push(node);
+    }
+    if (nodes.length && nodes[nodes.length - 1] === endContainer) {
+      if (endOffset === 0) nodes.pop(); else if (endOffset < endContainer.length) endContainer.splitText(endOffset);
+    }
+    if (nodes[0] === startContainer) {
+      if (startOffset === startContainer.length) nodes.shift(); else if (startOffset > 0) nodes[0] = startContainer.splitText(startOffset);
+    }
+    return nodes;
+  }
+
+  const TOGGLE_FORMATS = {
+    bold: { property: 'fontWeight', on: 'bold', off: 'normal', tags: ['B', 'STRONG'], active: style => Number(style.fontWeight) >= 600 },
+    italic: { property: 'fontStyle', on: 'italic', off: 'normal', tags: ['I', 'EM'], active: style => style.fontStyle === 'italic' }
+  };
+  const VALUE_FORMATS = { fontSize: 'fontSize', fontName: 'fontFamily', foreColor: 'color' };
+  const hasUnderline = node => node.tagName === 'U' || /underline/.test(node.style?.textDecoration || '');
+
+  function isUnderlined(node) {
+    for (let at = node.parentNode; at && at !== el.editor; at = at.parentNode) if (hasUnderline(at)) return true;
+    return false;
+  }
+
+  function toggleFormatActive(command, node) {
+    return command === 'underline' ? isUnderlined(node) : TOGGLE_FORMATS[command].active(getComputedStyle(node.parentNode));
+  }
+
+  function formatTextNodes(nodes, command, value) {
+    const toggle = TOGGLE_FORMATS[command];
+    const turnOff = command === 'removeFormat' ||
+      ((toggle || command === 'underline') && toggleFormatActive(command, nodes.find(node => node.nodeValue.trim()) || nodes[0]));
+
+    if (turnOff) {
+      splitInlineAround(nodes[0], true);
+      splitInlineAround(nodes[nodes.length - 1], false);
+      const carriers = new Set();
+      for (const node of nodes) for (let at = node.parentNode; isInlineFormat(at); at = at.parentNode) carriers.add(at);
+      for (const node of carriers) {
+        let unwrap = false;
+        if (command === 'removeFormat') unwrap = node.tagName !== 'A';
+        else if (command === 'underline') {
+          if (node.tagName === 'U') unwrap = true;
+          else if (hasUnderline(node)) node.style.textDecoration = node.style.textDecoration.replace(/underline/g, '').trim();
+        } else if (toggle.tags.includes(node.tagName)) unwrap = true;
+        else node.style[toggle.property] = '';
+        if (unwrap) node.replaceWith(...node.childNodes);
+      }
+      if (!toggle) return;
+      // What is still active comes from a heading or block style: override it on the text itself.
+      nodes = nodes.map(node => [node, toggle.active(getComputedStyle(node.parentNode))]).filter(item => item[1]).map(item => item[0]);
+    }
+
+    for (const node of nodes) {
+      let span = node.parentNode;
+      if (span.tagName !== 'SPAN' || span.childNodes.length !== 1 || span === el.editor) {
+        span = document.createElement('span');
+        node.replaceWith(span);
+        span.append(node);
+      }
+      if (command === 'underline') span.style.textDecoration = `${span.style.textDecoration} underline`.trim();
+      else if (toggle) span.style[toggle.property] = turnOff ? toggle.off : toggle.on;
+      else span.style[VALUE_FORMATS[command]] = value;
+    }
+  }
+
+  // Formats a long selection directly. Returns false for ordinary selections (use the browser).
+  function formatLargeSelection(command, value) {
+    if (!(command in TOGGLE_FORMATS || command in VALUE_FORMATS || command === 'underline' || command === 'removeFormat')) return false;
+    if (!largeSelectionRange()) return false;
+    const top = el.editor.scrollTop;
+    withRichUndo(() => {
+      const nodes = selectedTextNodes(getSelection().getRangeAt(0));
+      if (!nodes.length) return;
+      formatTextNodes(nodes, command, value);
+      const range = document.createRange(), sel = getSelection(), last = nodes[nodes.length - 1];
+      range.setStart(nodes[0], 0); range.setEnd(last, last.length);
+      sel.removeAllRanges(); sel.addRange(range);
+      rememberEditorSelection();
+    });
+    el.editor.scrollTop = top;
+    markDirtyFromEditor();
+    scheduleSpellcheck();
+    updateFormatState();
+    return true;
+  }
+
+  // ===========================================================================
   // DOCUMENT TOOLS & STATISTICS
   // ===========================================================================
 
@@ -177133,6 +177401,7 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
   function applyFontFamily(family) {
     restoreEditorSelection();
     el.editor.focus();
+    if (formatLargeSelection('fontName', family)) return;
     try { document.execCommand('styleWithCSS', false, true); document.execCommand('fontName', false, family); } catch {}
     markDirtyFromEditor(); updateFormatState();
   }
@@ -177146,47 +177415,6 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
     updateLineNumbers();
   }
 
-  // Chrome's native fontSize command is roughly quadratic in the number of blocks in the selection
-  // (about 7 s for 1,200 lines, minutes for a few thousand), which looks like a hang. Large
-  // selections are resized directly in the DOM instead (one pass, no undo step).
-  function applyFontSizeToRange(range, size) {
-    const scope = range.commonAncestorContainer.nodeType === Node.TEXT_NODE ? range.commonAncestorContainer.parentNode : range.commonAncestorContainer;
-    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      if (node.nodeValue && el.editor.contains(node) && range.intersectsNode(node)) nodes.push(node);
-    }
-    let first = null, last = null;
-    for (let node of nodes) {
-      const length = node.nodeValue.length;
-      const from = node === range.startContainer ? range.startOffset : 0;
-      const to = node === range.endContainer ? range.endOffset : length;
-      if (from >= to) continue;
-      if (to < length) node.splitText(to);
-      if (from > 0) node = node.splitText(from);
-      const parent = node.parentNode;
-      if (parent !== el.editor && parent.tagName === 'SPAN' && parent.childNodes.length === 1) {
-        parent.style.fontSize = size + 'px';
-      } else {
-        const span = document.createElement('span');
-        span.style.fontSize = size + 'px';
-        node.replaceWith(span);
-        span.appendChild(node);
-      }
-      first = first || node; last = node;
-    }
-    // Inner spans that were already sized inside the selection must not override the new size.
-    scope.querySelectorAll?.('[style*="font-size"]').forEach(node => {
-      if (range.intersectsNode(node) && node.style.fontSize !== size + 'px' && !node.querySelector('[style*="font-size"]')) node.style.fontSize = size + 'px';
-    });
-    if (first && last) {
-      const sel = getSelection(), next = document.createRange();
-      next.setStart(first, 0); next.setEnd(last, last.nodeValue.length);
-      sel.removeAllRanges(); sel.addRange(next);
-    }
-  }
-
   function applyFontSizePx(px) {
     const size=Math.max(8,Math.min(96,Number(px)||16));
     if (isSourceTab()) {
@@ -177197,7 +177425,7 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
     restoreEditorSelection();
     el.editor.focus();
     const sel = getSelection();
-    let large = false;
+    if (formatLargeSelection('fontSize', size + 'px')) return;
     try {
       document.execCommand('styleWithCSS', false, true);
       if (sel && sel.isCollapsed) {
@@ -177210,9 +177438,6 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
         range.setStart(span.firstChild, 1); range.collapse(true);
         sel.removeAllRanges(); sel.addRange(range);
         toast(`Font size ${size} applies to what you type next. Select text first to resize it.`);
-      } else if ((sel.toString().length > 4000) || sel.getRangeAt(0).cloneContents().childNodes.length > 40) {
-        applyFontSizeToRange(sel.getRangeAt(0), size);
-        large = true;
       } else {
         document.execCommand('fontSize', false, '7');
         // Chrome writes "-webkit-xxx-large" (or <font size=7>) for size 7; swap in the real size.
@@ -177223,7 +177448,7 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
       }
     } catch {}
     markDirtyFromEditor();
-    if (large) updateTypographyControls(); else updateFormatState();   // format-state queries are slow on huge selections
+    updateFormatState();
   }
 
   function normalizedFontName(value) {
@@ -177237,9 +177462,11 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
     }
     let family='', size=16;
     try {
-      family=document.queryCommandValue('fontName')||'';
+      const large=largeSelectionRange();   // the browser's own query is slow on long selections
       const sel=getSelection();
-      const node=sel&&sel.anchorNode ? (sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement) : el.editor;
+      const node=large ? (firstSelectedText(large)?.parentElement || el.editor)
+        : sel&&sel.anchorNode ? (sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement) : el.editor;
+      family=large ? getComputedStyle(node).fontFamily : document.queryCommandValue('fontName')||'';
       if(node && el.editor.contains(node)) size=Math.round(parseFloat(getComputedStyle(node).fontSize)||16);
     } catch {}
     const nf=normalizedFontName(family);
@@ -177403,6 +177630,212 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
     equalsCaret = null;
     updateCounts();
   }
+
+  // ===========================================================================
+  // CHECKLISTS
+  // ===========================================================================
+  // Rich text: <ul class="checklist"> whose finished items carry data-checked. The box is drawn by
+  // CSS in the list margin, so it is never part of the text. Plain text uses the characters
+  // "☐ " / "☑ ", and Markdown uses its own "- [ ] " syntax.
+
+  const PLAIN_BOX_RE = /^(\s*)([☐☑]) ?/;
+  const SOURCE_ITEM_RE = /^(\s*)([☐☑]|[-+*] \[[ xX]\]) (.*)$/;
+
+  // Goes through the browser so undo works; falls back to a direct edit.
+  function replaceSourceRange(start, end, text) {
+    const area = el.markdownSource;
+    area.setSelectionRange(start, end);
+    const done = text ? document.execCommand('insertText', false, text) : (start === end || document.execCommand('delete'));
+    if (!done) {
+      area.setRangeText(text, start, end, 'end');
+      area.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }
+
+  function runSourceChecklist() {
+    const area = el.markdownSource, markdown = isMarkdownTab();
+    area.focus();
+    const range = markdownSelectedLineRange(), caretFromEnd = range.end - area.selectionEnd, collapsed = area.selectionStart === area.selectionEnd;
+    const item = markdown ? /^(\s*)[-+*] \[[ xX]\] ?/ : PLAIN_BOX_RE, box = markdown ? '- [ ] ' : '☐ ';
+    const lines = range.text.split('\n'), filled = lines.filter(line => line.trim());
+    const remove = filled.length > 0 && filled.every(line => item.test(line));
+    const text = lines.map(line => {
+      if (!line.trim() && lines.length > 1) return line;
+      if (remove) return line.replace(item, '$1');
+      if (item.test(line)) return line;
+      return line.replace(markdown ? /^(\s*)(?:[-+*]\s+|\d+[.)]\s+)?/ : /^(\s*)/, `$1${box}`);
+    }).join('\n');
+    replaceSourceRange(range.start, range.end, text);
+    const end = range.start + text.length;
+    if (collapsed) { const caret = Math.max(range.start, end - Math.max(0, caretFromEnd)); area.setSelectionRange(caret, caret); }
+    else area.setSelectionRange(range.start, end);
+  }
+
+  function selectedLists() {
+    const sel = getSelection();
+    if (!sel?.rangeCount) return [];
+    const range = sel.getRangeAt(0);
+    return [...el.editor.querySelectorAll('ul')].filter(list => range.intersectsNode(list));
+  }
+
+  function markChecklists(lists) {
+    for (const list of lists) list.classList.add('checklist');
+    normalizeChecklists();
+  }
+
+  // Indenting makes the browser create a plain nested list; keep it a checklist.
+  function normalizeChecklists() {
+    el.editor.querySelectorAll('ul.checklist ul:not(.checklist)').forEach(list => list.classList.add('checklist'));
+  }
+
+  function runChecklist() {
+    if (!requireActiveDocument()) return;
+    if (isSourceTab()) { if (!isMarkdownTab() || isMarkdownEditing()) runSourceChecklist(); return; }
+    const pending = pendingRichListSelection;
+    el.editor.focus();
+    if (pending && el.editor.contains(pending.commonAncestorContainer)) {
+      const sel = getSelection();
+      sel.removeAllRanges(); sel.addRange(pending);
+    }
+    const lists = selectedLists();
+    if (lists.length) {
+      pendingRichListSelection = null;
+      const off = lists.some(list => list.classList.contains('checklist'));
+      withRichUndo(() => off ? checklistToLines() : markChecklists(selectedLists()));   // or bullets to checklist
+      markDirtyFromEditor();
+      return;
+    }
+    runRichListCommand('insertUnorderedList');
+    markChecklists(selectedLists());
+    markDirtyFromEditor();
+  }
+
+  // Done by hand because the browser would bake the ticked look into the text as formatting.
+  function checklistToLines() {
+    const range = getSelection().getRangeAt(0), { startContainer, startOffset, endContainer, endOffset } = range;
+    const items = [...el.editor.querySelectorAll('ul.checklist > li')].filter(item => range.intersectsNode(item));
+    for (const item of items) {
+      let list = item.parentElement;
+      const line = document.createElement('div');
+      line.append(...item.childNodes);
+      if (!line.childNodes.length) line.append(document.createElement('br'));
+      if (item.nextSibling) {
+        const rest = list.cloneNode(false);
+        while (item.nextSibling) rest.append(item.nextSibling);
+        list.after(rest);
+      }
+      // Lift the line out of nested lists as well, splitting them around it.
+      list.after(line);
+      item.remove();
+      for (let outer = line.parentElement; outer?.tagName === 'UL' || outer?.tagName === 'LI'; outer = line.parentElement) {
+        const rest = outer.cloneNode(false);
+        rest.removeAttribute('data-checked');
+        while (line.nextSibling) rest.append(line.nextSibling);
+        if (rest.childNodes.length) outer.after(rest);
+        outer.after(line);
+        if (!outer.childNodes.length) outer.remove();
+      }
+      if (!list.childNodes.length) list.remove();
+    }
+    const at = (node, offset) => node.isConnected ? [node, Math.min(offset, node.nodeType === Node.TEXT_NODE ? node.length : node.childNodes.length)] : [el.editor, 0];
+    const next = document.createRange(), sel = getSelection();
+    next.setStart(...at(startContainer, startOffset)); next.setEnd(...at(endContainer, endOffset));
+    sel.removeAllRanges(); sel.addRange(next);
+  }
+
+  // Deleting across an item boundary merges lines; untick the item first, or the browser copies
+  // its struck-through look into the merged text.
+  function untickMergedItem(event) {
+    if (!/^delete/.test(event.inputType)) return;
+    const range = event.getTargetRanges?.()[0], sel = getSelection();
+    const itemOf = node => (node?.nodeType === Node.TEXT_NODE ? node.parentElement : node)?.closest?.('ul.checklist > li');
+    const last = itemOf(range ? range.endContainer : sel?.focusNode);
+    if (!last?.hasAttribute('data-checked')) return;
+    let atStart = false;
+    if (event.inputType === 'deleteContentBackward' && sel?.isCollapsed) {
+      const before = document.createRange();
+      before.selectNodeContents(last); before.setEnd(sel.anchorNode, sel.anchorOffset);
+      atStart = !before.toString();
+    }
+    if (atStart || (range && itemOf(range.startContainer) !== last)) last.removeAttribute('data-checked');
+  }
+
+  // The item whose box is at this point. The whole margin beside the text counts, for easy tapping.
+  function checklistItemAtBox(event) {
+    const list = event.target.closest?.('ul.checklist');
+    if (!list || !el.editor.contains(list)) return null;
+    const near = event.target.closest('li');
+    const items = near && list.contains(near) ? [near] : [...list.children].filter(child => child.tagName === 'LI');
+    return items.find(item => {
+      const box = item.getBoundingClientRect();
+      return event.clientY >= box.top && event.clientY <= box.bottom && event.clientX < box.left && event.clientX > box.left - 48;
+    }) || null;
+  }
+
+  function toggleChecklistItem(item) {
+    const before = serializedEditorHtml();
+    item.toggleAttribute('data-checked');
+    // A tick changes no nodes, so its undo step just flips the same item back.
+    pushEditStep({ before, after: serializedEditorHtml(), flip: item });
+    markDirtyFromEditor();
+  }
+
+  function toggleChecklistAtCaret() {
+    if (isSourceTab()) return togglePlainBox(el.markdownSource.selectionStart);
+    const node = getSelection()?.anchorNode;
+    const item = (node?.nodeType === Node.TEXT_NODE ? node.parentElement : node)?.closest?.('ul.checklist > li');
+    if (!item || !el.editor.contains(item)) return false;
+    toggleChecklistItem(item);
+    return true;
+  }
+
+  // Enter in a finished item: the new, empty line starts unticked.
+  function fixNewChecklistItem() {
+    const node = getSelection()?.anchorNode;
+    const item = (node?.nodeType === Node.TEXT_NODE ? node.parentElement : node)?.closest?.('ul.checklist > li');
+    if (!item?.hasAttribute('data-checked')) return;
+    const previous = item.previousElementSibling;
+    if (previous?.hasAttribute('data-checked') && !previous.textContent.trim()) previous.removeAttribute('data-checked');
+    else item.removeAttribute('data-checked');
+  }
+
+  function togglePlainBox(position) {
+    const area = el.markdownSource;
+    if (!isPlainTab() || area.readOnly) return false;
+    const start = area.value.lastIndexOf('\n', position - 1) + 1;
+    const match = PLAIN_BOX_RE.exec(area.value.slice(start, start + 200));
+    if (!match) return false;
+    const at = start + match[1].length, top = area.scrollTop;
+    replaceSourceRange(at, at + 1, match[2] === '☐' ? '☑' : '☐');
+    area.setSelectionRange(position, position);
+    area.scrollTop = top;
+    return true;
+  }
+
+  let sourceHadFocus = false;
+  function handlePlainBoxTap() {
+    const area = el.markdownSource, position = area.selectionStart;
+    if (!isPlainTab() || position !== area.selectionEnd) return;
+    const start = area.value.lastIndexOf('\n', position - 1) + 1;
+    const match = PLAIN_BOX_RE.exec(area.value.slice(start, start + 200));
+    const offset = position - start - (match?.[1].length || 0);
+    if (!match || offset < 0 || offset > 1 || !togglePlainBox(position)) return;
+    if (!sourceHadFocus) area.blur();   // ticking an item should not open the phone keyboard
+  }
+
+  // Enter on a checklist line starts the next item; on an empty item it ends the list.
+  function continueSourceChecklist(event) {
+    if (event.inputType !== 'insertLineBreak' && event.inputType !== 'insertParagraph') return;
+    const area = el.markdownSource, caret = area.selectionStart;
+    const previousStart = area.value.lastIndexOf('\n', caret - 2) + 1;
+    const match = SOURCE_ITEM_RE.exec(area.value.slice(previousStart, caret - 1));
+    if (!match) return;
+    if (!match[3].trim()) replaceSourceRange(previousStart, caret, '');
+    else replaceSourceRange(caret, caret, `${match[1]}${/[☐☑]/.test(match[2]) ? '☐' : match[2][0] + ' [ ]'} `);
+  }
+
+  const CHECKLIST_EXPORT_CSS = 'ul.checklist{list-style:none}ul.checklist>li::before{content:"☐ "}ul.checklist>li[data-checked]::before{content:"☑ "}ul.checklist>li[data-checked]{text-decoration:line-through;color:#777}';
+  const checklistMark = item => item.parentElement?.classList.contains('checklist') ? (item.hasAttribute('data-checked') ? '☑' : '☐') : '';
 
   // ===========================================================================
   // EDITOR CONTEXT MENU, CLIPBOARD & PRINTING
@@ -177626,7 +178059,10 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
   function exec(command, markChange = false) {
     if (!requireActiveDocument()) return;
     el.editor.focus();
+    if ((command === 'undo' || command === 'redo') && stepEditHistory(command === 'redo')) return;
+    if (formatLargeSelection(command)) return;
     try { document.execCommand(command, false, null); } catch {}
+    if (command === 'indent') normalizeChecklists();
     if (markChange) markDirtyFromEditor();
     updateFormatState();
   }
@@ -177639,6 +178075,13 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
       [el.justifyRightBtn, 'justifyRight'],
       [el.unorderedListBtn, 'insertUnorderedList'], [el.orderedListBtn, 'insertOrderedList']
     ];
+    const large = largeSelectionRange();
+    if (large) {   // the browser's own queries are slow on long selections
+      const first = firstSelectedText(large);
+      for (const [button, command] of stateButtons) button.classList.toggle('active', !!first && /^(bold|italic|underline)$/.test(command) && toggleFormatActive(command, first));
+      updateTypographyControls();
+      return;
+    }
     try {
       for (const [button, command] of stateButtons) button.classList.toggle('active', document.queryCommandState(command));
     } catch {
@@ -178158,7 +178601,10 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
     return true;
   }
 
-  function replaceOne(){
+  function replaceOne(){ (isSourceTab()?withSourceUndo:withRichUndo)(replaceCurrentMatch); }
+  function replaceAll(){ if(el.findInput.value)(isSourceTab()?withSourceUndo:withRichUndo)(replaceEveryMatch); }
+
+  function replaceCurrentMatch(){
     if(findIndex<0||!findMatches.length)return;
     const match=findMatches[findIndex];
     if(isSourceTab()){
@@ -178170,7 +178616,7 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
     markDirtyFromEditor();updateLineNumbers();scheduleSpellcheck();refreshFindMatches();
   }
 
-  function replaceAll(){
+  function replaceEveryMatch(){
     const needle=el.findInput.value;
     if(!needle)return;
     const replacement=el.replaceInput.value;
@@ -178381,6 +178827,9 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
   // ===========================================================================
 
   function handleEditorInput(event) {
+    noteOrdinaryInput(event);
+    if (event.inputType === 'insertParagraph') fixNewChecklistItem();
+    normalizeChecklists();
     markDirtyFromEditor();
     updateLineNumbers();
     scheduleSpellcheck();
@@ -178755,6 +179204,7 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
     else if (key === '7' && event.shiftKey && isMarkdownEditing()) { event.preventDefault(); runOrderedList(); }
     else if (key === '8' && event.shiftKey && isMarkdownEditing()) { event.preventDefault(); runUnorderedList(); }
     else if (key === '7' && event.shiftKey && !isMarkdownTab()) { event.preventDefault(); exec('insertOrderedList', true); }
+    else if ((key === '9' || key === '(') && event.shiftKey) { event.preventDefault(); runChecklist(); }
     else if (key === '8' && event.shiftKey && !isMarkdownTab()) { event.preventDefault(); exec('insertUnorderedList', true); }
     // Ctrl/Cmd+B and Ctrl/Cmd+I remain native contenteditable shortcuts for Rich Text.
   }
@@ -179204,13 +179654,35 @@ ${[[1, 32, '2F5496'], [2, 26, '2F5496'], [3, 24, '1F3763'], [4, 22, '2F5496'], [
     el.fontSizeSelect.addEventListener('pointerdown', rememberEditorSelection);
     el.fontSizeSelect.addEventListener('change', () => applyFontSizePx(el.fontSizeSelect.value));
     el.undoBtn.addEventListener('click', () => {
-      if (isSourceTab()) { el.markdownSource.focus(); document.execCommand('undo'); markDirtyFromEditor(); updateLineNumbers(); }
+      if (isSourceTab()) { el.markdownSource.focus(); if (stepEditHistory()) return; document.execCommand('undo'); markDirtyFromEditor(); updateLineNumbers(); }
       else exec('undo', true);
     });
     el.redoBtn.addEventListener('click', () => {
-      if (isSourceTab()) { el.markdownSource.focus(); document.execCommand('redo'); markDirtyFromEditor(); updateLineNumbers(); }
+      if (isSourceTab()) { el.markdownSource.focus(); if (stepEditHistory(true)) return; document.execCommand('redo'); markDirtyFromEditor(); updateLineNumbers(); }
       else exec('redo', true);
     });
+    el.checklistBtn.addEventListener('pointerdown', rememberRichListSelection);
+    el.checklistBtn.addEventListener('mousedown', event => event.preventDefault());
+    el.checklistBtn.addEventListener('click', runChecklist);
+    for (const surface of [el.editor, el.markdownSource]) {
+      surface.addEventListener('keydown', event => {
+        handleHistoryKeys(event);
+        const mod = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
+        if (mod && event.key === 'Enter' && toggleChecklistAtCaret()) event.preventDefault();
+        else if (mod && surface === el.editor && /^[biu]$/i.test(event.key) &&
+          formatLargeSelection({ b: 'bold', i: 'italic', u: 'underline' }[event.key.toLowerCase()])) { event.preventDefault(); event.stopPropagation(); }
+      });
+    }
+    el.editor.addEventListener('beforeinput', untickMergedItem);
+    // Ticking a box must not move the caret or open the phone keyboard.
+    el.editor.addEventListener('mousedown', event => { if (checklistItemAtBox(event)) event.preventDefault(); });
+    el.editor.addEventListener('click', event => {
+      const item = checklistItemAtBox(event);
+      if (item) toggleChecklistItem(item);
+    });
+    el.markdownSource.addEventListener('pointerdown', () => { sourceHadFocus = document.activeElement === el.markdownSource; });
+    el.markdownSource.addEventListener('click', handlePlainBoxTap);
+    el.markdownSource.addEventListener('input', event => { noteOrdinaryInput(event); continueSourceChecklist(event); });
     // Select All / Copy: keep the editor focused when the button is pressed so its selection survives.
     for (const button of [el.selectAllBtn, el.copyBtn]) {
       button.addEventListener('mousedown', event => event.preventDefault());

@@ -212,7 +212,9 @@
           else runs += await inlineXml(child, ctx.props, false);
         }
         runs = runs.replace(/(<w:r><w:br\/><\/w:r>)+$/, '');
-        out += paragraph(runs, { style: 'ListParagraph', num: { id, level: Math.min(level, 8) }, align: alignOf(item) }) + nested;
+        const mark = checklistMark(item);
+        if (mark) out += paragraph(runXml(`${mark} `, ctx.props) + runs, { style: 'ListParagraph', indent: 720 + level * 360, align: alignOf(item) }) + nested;
+        else out += paragraph(runs, { style: 'ListParagraph', num: { id, level: Math.min(level, 8) }, align: alignOf(item) }) + nested;
       }
       return out;
     };

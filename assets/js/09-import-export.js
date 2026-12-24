@@ -4,7 +4,13 @@
 
   function htmlToPlainText(source) {
     const d=document.createElement('div'); d.innerHTML=source||'';
+    d.querySelectorAll('ul.checklist > li').forEach(li=>li.prepend(`${checklistMark(li)} `));
     d.querySelectorAll('br').forEach(br=>br.replaceWith('\n'));
+    // The first line of a note is often bare text directly followed by a block.
+    d.querySelectorAll('p,div,ul,ol,li,h1,h2,h3,h4,h5,h6,blockquote,pre,table').forEach(n=>{
+      const previous=n.previousSibling;
+      if(previous && !/^(P|DIV|UL|OL|LI|H[1-6]|BLOCKQUOTE|PRE|TABLE)$/.test(previous.nodeName) && previous.textContent.trim() && !previous.textContent.endsWith('\n')) n.before('\n');
+    });
     d.querySelectorAll('p,div,li,h1,h2,h3,h4,h5,h6').forEach(n=>{ if(!n.textContent.endsWith('\n')) n.append('\n'); });
     return (d.textContent||'').replace(/\n{3,}/g,'\n\n').replace(/\u00a0/g,' ');
   }
@@ -196,7 +202,7 @@
         const bodyNodes = [...child.childNodes].filter(n => !(n.nodeType===Node.ELEMENT_NODE && (n.tagName==='UL'||n.tagName==='OL')));
         const body = bodyNodes.map(n => renderNode(n,depth+1)).join('');
         const left = 720 + depth * 360;
-        const prefix = ordered ? `${number++}.` : '\\bullet';
+        const prefix = ordered ? `${number++}.` : checklistMark(child) ? rtfEscapeText(checklistMark(child)) : '\\bullet';
         out += `\\pard\\li${left}\\fi-360 ${prefix}\\tab ${body}\\par\n`;
         for (const sub of nested) out += renderList(sub, sub.tagName === 'OL', depth+1);
       }
@@ -271,7 +277,7 @@
     if(f.protected && !protectedSessions.has(f.fileId || f.id))return toast('Unlock the protected file before exporting it.');
     const body=f.docType==='markdown'?renderMarkdown(f.content||''):(f.docType==='plain'?`<pre>${escapeHtmlText(f.content||'')}</pre>`:(f.content||''));
     const title=String(f.name||'Notepad Document').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title></head><body>'+body+'</body></html>';
+    const doc='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title>'+(/class="[^"]*checklist/.test(body)?`<style>${CHECKLIST_EXPORT_CSS}</style>`:'')+'</head><body>'+body+'</body></html>';
     downloadBlob(safeDiskName(f.name,'.html'),doc,'text/html;charset=utf-8');
   }
 
@@ -401,6 +407,7 @@
   function clearFormatting() {
     if (!requireActiveDocument()) return;
     restoreEditorSelection(); el.editor.focus();
+    if (formatLargeSelection('removeFormat')) return;
     try { document.execCommand('removeFormat',false,null); } catch {}
     markDirtyFromEditor(); updateFormatState();
   }
